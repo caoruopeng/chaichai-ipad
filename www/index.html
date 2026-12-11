@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#5c3718" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="拆拆小英雄" />
+  <title>拆拆小英雄：花园僵尸大作战 · iPad 离线版</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="flex flex-col h-[100dvh] w-screen overflow-hidden text-white">
+  <!-- 顶部木质关卡栏与种子卡槽 -->
+  <header class="wood-top flex items-center justify-between gap-2 px-2 sm:px-3 py-1.5 shrink-0 z-20">
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
+      <div id="levelTabsWrap" class="flex items-center gap-1 shrink-0 bg-black/30 p-1 rounded-xl border border-amber-500/30">
+        <button id="lvlBtn0" type="button" title="第1关：凑十特训（10的分解）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black bg-emerald-500 text-white shadow whitespace-nowrap">1关·10</button>
+        <button id="lvlBtn1" type="button" title="第2关：九十双响（9~10分解）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap">2关·9~10</button>
+        <button id="lvlBtn2" type="button" title="第3关：狂潮突袭（8~10分解）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap">3关·8~10</button>
+        <button id="lvlBtn3" type="button" title="第4关：百变魔阵（6~10混合）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap">4关·6~10</button>
+        <button id="lvlBtn4" type="button" title="第5关：暗夜风暴（5~10全能）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap">5关·风暴</button>
+        <button id="lvlBtn5" type="button" title="第6关：僵王终极战（50只狂潮）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap">6关·僵王</button>
+      </div>
+      <div id="seedBank" class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-black/25 border border-amber-400/30 min-h-[40px] shrink-0"><!-- 动态种子卡 --></div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div id="comboBadge" class="hidden xl:flex items-center gap-1 px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 border border-yellow-200 text-xs font-black shadow"><span>🔥</span><span id="comboText">0连击</span></div>
+      <div class="flex items-center gap-1.5 bg-black/30 border border-amber-400/40 rounded-full px-2.5 py-1">
+        <span id="waveLabel" class="text-[11px] font-black text-yellow-300 whitespace-nowrap">第1/3波</span>
+        <div class="w-12 sm:w-16 h-2.5 bg-slate-800 rounded-full overflow-hidden border border-amber-300/30"><div id="progressBar" class="h-full bg-gradient-to-r from-lime-400 to-amber-400 transition-all duration-300" style="width:0%"></div></div>
+        <span id="progressText" class="text-[11px] font-black text-amber-100 whitespace-nowrap">0/18</span>
+      </div>
+      <div id="heartsDisplay" class="hidden lg:flex items-center gap-0.5 text-sm">❤️❤️❤️</div>
+      <button id="speedBtn" type="button" title="切换游戏速度" class="btn-pop px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 border border-rose-300 text-[11px] font-black whitespace-nowrap">🚀1.0x</button>
+      <button id="autoDeployBtn" type="button" title="射中后自动派英雄上阵" class="btn-pop px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 border border-emerald-300 text-[11px] font-black whitespace-nowrap">⚡自动:开</button>
+      <button id="dotsAssistBtn" type="button" title="显示点数提示帮助数数" class="btn-pop px-2 py-1 rounded-lg bg-slate-600 hover:bg-slate-500 border border-slate-400 text-[11px] font-black whitespace-nowrap">💡点数:关</button>
+      <button id="soundToggleBtn" type="button" title="开关音效与语音" aria-label="开关音效与语音" class="btn-pop w-8 h-8 rounded-lg bg-amber-900/70 hover:bg-amber-800 border border-amber-400/50 flex items-center justify-center text-sm">🔊</button>
+      <button id="pauseBtn" type="button" title="暂停" aria-label="暂停" class="btn-pop w-8 h-8 rounded-lg bg-amber-900/70 hover:bg-amber-800 border border-amber-400/50 flex items-center justify-center text-sm">⏸️</button>
+      <button id="restartTopBtn" type="button" title="重玩本关" aria-label="重玩本关" class="btn-pop w-8 h-8 rounded-lg bg-amber-900/70 hover:bg-amber-800 border border-amber-400/50 flex items-center justify-center text-sm">🔄</button>
+    </div>
+  </header>
+
+  <!-- 主战场 Canvas -->
+  <main id="stageWrap" class="relative flex-1 w-full overflow-hidden bg-sky-300">
+    <canvas id="gameCanvas" aria-label="花园僵尸战场"></canvas>
+    <div id="toastBanner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-slate-900/85 border-2 border-amber-300 text-amber-100 text-xs sm:text-sm font-black shadow-lg transition-all duration-200 opacity-0 -translate-y-2 z-10 whitespace-nowrap">第1关从10的分解开始！看准挂数，秒射神箭！</div>
+    <div id="waveAlertBanner" class="hidden pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 px-6 py-3 rounded-2xl bg-gradient-to-r from-red-700/95 via-rose-600/95 to-red-700/95 border-4 border-yellow-300 shadow-2xl text-center">
+      <div id="waveAlertTitle" class="text-xl sm:text-3xl font-black text-yellow-200 tracking-wider drop-shadow">⚠️ 一大波僵尸正在接近！</div>
+      <div id="waveAlertSub" class="text-xs sm:text-sm font-extrabold text-white mt-0.5">准备快速连射1~9魔法神箭！</div>
+    </div>
+    <div id="startOverlay" class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+      <div class="bg-gradient-to-b from-amber-50 to-orange-50 text-slate-800 rounded-3xl border-4 border-amber-400 shadow-2xl max-w-2xl w-full p-5 sm:p-6 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-xs font-black mb-2">🔥 6大关卡 · 10种特色僵尸 · 10的分解起手狂潮版</div>
+        <h1 class="text-2xl sm:text-3xl font-black text-emerald-800 tracking-tight">拆拆小英雄：花园保卫战</h1>
+        <p class="text-sm font-bold text-amber-700 mt-1">第1关直接从「10的分解」开始，迎战多波次僵尸大军！</p>
+        <div class="my-4 bg-white rounded-2xl border-2 border-amber-200 p-3.5 shadow-inner flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+          <div class="flex flex-col items-center"><div class="w-12 h-12 rounded-full bg-gradient-to-b from-amber-300 to-orange-500 border-2 border-white shadow-md flex items-center justify-center text-2xl font-black text-white">10</div><div class="w-1 h-2.5 bg-amber-400"></div><div class="px-3 py-1 rounded-xl bg-slate-900 border-2 border-sky-400 text-sky-300 text-sm font-black">2 + <span class="text-yellow-300">?</span></div></div>
+          <div class="text-2xl font-black text-amber-500">➔</div>
+          <div class="flex flex-col items-center"><div class="px-4 py-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 border-b-4 border-emerald-800 text-white shadow-md"><div class="text-xs font-bold text-emerald-100">秒点8号弓箭</div><div class="text-2xl font-black leading-none mt-0.5">🏹 8</div></div></div>
+          <div class="text-2xl font-black text-amber-500">➔</div>
+          <div class="text-left text-xs font-extrabold text-slate-700 space-y-1"><div>🛡️ 击破铁门盾牌、气球飞天、撑杆跳僵尸</div><div>🏈 拦截橄榄球冲锋、巨人推车与糖果僵王</div><div>🌱 连射召唤豌豆、寒冰、坚果骑士、太阳炮</div></div>
+        </div>
+        <button id="startGameBtn" type="button" class="btn-pop animate-pulse-gold w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 hover:brightness-105 text-white text-xl font-black shadow-xl border-b-4 border-emerald-800">🏹 开启第1关（10的分解狂潮）</button>
+      </div>
+    </div>
+    <div id="pauseOverlay" class="hidden absolute inset-0 bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+      <div class="bg-amber-50 text-slate-800 rounded-3xl border-4 border-amber-400 shadow-2xl max-w-sm w-full p-6 text-center">
+        <div class="text-5xl mb-2">☕</div><h2 class="text-2xl font-black text-emerald-800">游戏已暂停</h2><p class="text-sm font-bold text-slate-500 mt-1 mb-5">植物英雄和僵尸大军正在原地休息</p>
+        <div class="flex flex-col gap-2.5"><button id="resumeBtn" type="button" class="btn-pop w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg border-b-4 border-emerald-700">▶ 继续战斗</button><button id="pauseRestartBtn" type="button" class="btn-pop w-full py-2.5 rounded-2xl bg-amber-200 hover:bg-amber-300 text-amber-900 font-black text-base border-2 border-amber-400">🔄 重新开始本关</button></div>
+      </div>
+    </div>
+    <div id="endOverlay" class="hidden absolute inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+      <div class="bg-amber-50 text-slate-800 rounded-3xl border-4 border-amber-400 shadow-2xl max-w-md w-full p-6 text-center">
+        <div id="endEmoji" class="text-6xl mb-2 animate-float">🏆</div><h2 id="endTitle" class="text-2xl sm:text-3xl font-black text-emerald-700">太帅了！花园守住啦！</h2><p id="endSubtitle" class="text-sm sm:text-base font-bold text-slate-600 mt-1 mb-4">你击退了全部僵尸大军！</p>
+        <div id="endStatsRow" class="grid grid-cols-2 gap-2.5 mb-5"><div class="bg-white rounded-2xl border-2 border-amber-200 p-2.5"><div class="text-xs font-bold text-amber-600">神箭命中</div><div id="statHits" class="text-2xl font-black text-emerald-600">0次</div></div><div class="bg-white rounded-2xl border-2 border-amber-200 p-2.5"><div class="text-xs font-bold text-amber-600">最高连击</div><div id="statMaxCombo" class="text-2xl font-black text-orange-500">0连击</div></div></div>
+        <div class="flex gap-3"><button id="endReplayBtn" type="button" class="btn-pop flex-1 py-3 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-black text-base border-2 border-sky-300">🔄 再玩一次</button><button id="endNextBtn" type="button" class="btn-pop flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-base border-b-4 border-emerald-700">下一关 ▶</button></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部1~9魔法弓箭栏 -->
+  <footer class="wood-bar px-2 sm:px-4 py-2 shrink-0 z-20"><div id="bowRack" class="max-w-5xl mx-auto grid grid-cols-9 gap-1.5 sm:gap-2.5"><!-- JS生成9个弓箭按钮 --></div></footer>
+  <!-- iPad 竖屏横置提示遮罩 -->
+  <div id="rotateOverlay" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-6 z-50">
+    <div class="bg-gradient-to-b from-amber-50 to-orange-50 text-slate-800 rounded-3xl border-4 border-amber-400 shadow-2xl max-w-sm w-full p-6 text-center">
+      <div class="text-5xl mb-3 animate-tilt inline-flex items-center justify-center">📱</div>
+      <h2 class="text-2xl font-black text-emerald-800">请横屏拿 iPad 游玩哦！</h2>
+      <p class="text-sm font-bold text-slate-600 mt-2 mb-5">横屏画面更大，底部 1~9 魔法弓箭更好点、不误触！</p>
+      <button id="dismissRotateBtn" type="button" class="btn-pop px-4 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-900 text-xs font-extrabold border-2 border-amber-400">
+        先竖屏试玩一下
+      </button>
+    </div>
+  </div>
+
+
+  <script>
+  (()=>{
+    'use strict';
+    // ============================================================
+    // 1. 集中配置：玩法数值与原版关卡、波次、僵尸和英雄数值保持一致
+    // ============================================================
+    const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    const HERO_CARDS={
+      pea:{id:'pea',kind:'hero',name:'豌豆射手',hp:115,fireRate:1.45,dmg:20,accent:'#22c55e'},
+      nut:{id:'nut',kind:'hero',name:'坚果骑士',hp:480,fireRate:0,dmg:0,accent:'#d97706'},
+      ice:{id:'ice',kind:'hero',name:'寒冰射手',hp:135,fireRate:1.55,dmg:24,accent:'#0ea5e9'},
+      sun:{id:'sun',kind:'hero',name:'太阳激光炮',hp:155,fireRate:1.9,dmg:48,accent:'#f59e0b'},
+      cherry:{id:'cherry',kind:'item',name:'樱桃冲击波',accent:'#ef4444'}
+    };
+    const ZOMBIE_CFG={
+      normal:{id:'normal',name:'呆萌僵尸',hp:85,speed:24,scale:.98,coat:'#6b4f3a',tie:'#dc2626',skin:'#95b96f',armor:'none'},
+      cone:{id:'cone',name:'路障僵尸',hp:145,speed:22,scale:1,coat:'#57534e',tie:'#ea580c',skin:'#8fb569',armor:'cone'},
+      bucket:{id:'bucket',name:'铁桶僵尸',hp:220,speed:20,scale:1.02,coat:'#334155',tie:'#2563eb',skin:'#89ae66',armor:'bucket'},
+      skate:{id:'skate',name:'滑轮快跑僵尸',hp:110,speed:36,scale:.96,coat:'#9d174d',tie:'#facc15',skin:'#99be73',armor:'skate'},
+      shield:{id:'shield',name:'铁门盾牌僵尸',hp:250,speed:19,scale:1.04,coat:'#475569',tie:'#14b8a6',skin:'#88ab66',armor:'shield'},
+      balloon:{id:'balloon',name:'气球飞天僵尸',hp:105,speed:32,scale:.96,coat:'#0369a1',tie:'#fb7185',skin:'#9ad17b',armor:'balloon'},
+      pole:{id:'pole',name:'撑杆跳僵尸',hp:135,speed:30,scale:1,coat:'#b91c1c',tie:'#fef08a',skin:'#90ba6c',armor:'pole'},
+      football:{id:'football',name:'橄榄球冲锋',hp:290,speed:33,scale:1.08,coat:'#dc2626',tie:'#ffffff',skin:'#88b065',armor:'football'},
+      gargantuar:{id:'gargantuar',name:'巨人推车僵尸',hp:460,speed:15,scale:1.28,coat:'#4c1d95',tie:'#f97316',skin:'#7c9a6e',armor:'gargantuar'},
+      boss:{id:'boss',name:'糖果僵王Boss',hp:720,speed:13,scale:1.42,coat:'#581c87',tie:'#f59e0b',skin:'#84cc16',armor:'boss'}
+    };
+    function rewardForHit(total,hitIndex){
+      if(total===10){const cycle=['pea','nut','ice','sun','pea','cherry'];return cycle[hitIndex%cycle.length]}
+      if(total<=6)return hitIndex%2===0?'pea':'nut';
+      if(total<=8)return hitIndex%2===0?'ice':'nut';
+      return hitIndex%3===0?'cherry':'sun';
+    }
+    const LEVELS=[
+      {id:0,name:'第1关：凑十特训（纯10分解）',theme:'day',lanes:3,cols:6,totals:[10],waves:[
+        {title:'第 1 波：先头部队',isHorde:false,interval:3.6,list:['normal','normal','cone','normal','skate']},
+        {title:'⚠️ 一大波僵尸正在接近！',isHorde:true,interval:2.3,list:['normal','cone','balloon','normal','bucket','skate']},
+        {title:'🔥 终极凑十狂潮！',isHorde:true,interval:1.9,list:['cone','shield','skate','balloon','bucket','cone','football']}
+      ]},
+      {id:1,name:'第2关：九十双响（9~10分解）',theme:'day',lanes:3,cols:6,totals:[10,10,9],waves:[
+        {title:'第 1 波：侦察突袭',isHorde:false,interval:3.3,list:['normal','cone','pole','normal','balloon']},
+        {title:'⚠️ 第 2 波狂潮来袭！',isHorde:true,interval:2.1,list:['cone','skate','shield','normal','pole','bucket']},
+        {title:'⚠️ 第 3 波加速冲锋！',isHorde:true,interval:1.85,list:['balloon','football','cone','skate','shield','bucket']},
+        {title:'🔥 关底精英总攻！',isHorde:true,interval:1.65,list:['pole','football','shield','balloon','bucket','skate','gargantuar']}
+      ]},
+      {id:2,name:'第3关：狂潮突袭（8~10分解）',theme:'sunset',lanes:4,cols:7,totals:[10,9,8],waves:[
+        {title:'第 1 波：黄昏奇袭',isHorde:false,interval:3,list:['cone','skate','pole','normal','balloon','bucket']},
+        {title:'⚠️ 第 2 波铁门方阵！',isHorde:true,interval:1.9,list:['shield','cone','shield','balloon','skate','pole','bucket','normal']},
+        {title:'⚠️ 第 3 波极速冲锋！',isHorde:true,interval:1.65,list:['football','skate','balloon','pole','football','shield','bucket','cone']},
+        {title:'🔥 巨人领衔最终波！',isHorde:true,interval:1.5,list:['shield','football','gargantuar','balloon','pole','skate','bucket','football']}
+      ]},
+      {id:3,name:'第4关：百变魔阵（6~10混合）',theme:'sunset',lanes:4,cols:7,totals:[10,9,8,7,6],waves:[
+        {title:'第 1 波：多路渗透',isHorde:false,interval:2.8,list:['cone','pole','balloon','skate','bucket','normal']},
+        {title:'⚠️ 第 2 波空中突击！',isHorde:true,interval:1.85,list:['balloon','balloon','shield','pole','cone','skate','bucket']},
+        {title:'⚠️ 第 3 波重装碾压！',isHorde:true,interval:1.7,list:['shield','bucket','football','gargantuar','cone','pole','balloon']},
+        {title:'⚠️ 第 4 波全员加速！',isHorde:true,interval:1.45,list:['skate','football','pole','balloon','skate','shield','bucket','football']},
+        {title:'🔥 双巨人终极冲击！',isHorde:true,interval:1.4,list:['gargantuar','shield','football','balloon','pole','gargantuar','skate','bucket']}
+      ]},
+      {id:4,name:'第5关：暗夜风暴（5~10全能）',theme:'night',lanes:4,cols:7,totals:[10,9,8,7,6,5],waves:[
+        {title:'第 1 波：夜幕降临',isHorde:false,interval:2.6,list:['cone','skate','pole','balloon','shield','bucket','normal']},
+        {title:'⚠️ 第 2 波暗夜狂奔！',isHorde:true,interval:1.7,list:['skate','pole','football','balloon','cone','skate','shield','bucket']},
+        {title:'⚠️ 第 3 波钢铁洪流！',isHorde:true,interval:1.55,list:['shield','bucket','gargantuar','shield','football','bucket','pole','balloon']},
+        {title:'⚠️ 第 4 波暴风骤雨！',isHorde:true,interval:1.35,list:['football','balloon','skate','pole','gargantuar','shield','football','skate','balloon']},
+        {title:'🔥 僵王先锋队总攻！',isHorde:true,interval:1.25,list:['gargantuar','football','shield','pole','balloon','gargantuar','football','bucket','skate','boss']}
+      ]},
+      {id:5,name:'第6关：僵王终极战（50只大决战）',theme:'night',lanes:5,cols:7,totals:[10,10,9,8,7,6,5],waves:[
+        {title:'第 1 波：五路齐发',isHorde:false,interval:2.4,list:['cone','skate','balloon','pole','shield','bucket','football','normal']},
+        {title:'⚠️ 第 2 波立体围攻！',isHorde:true,interval:1.55,list:['balloon','pole','shield','football','skate','bucket','balloon','pole','cone']},
+        {title:'⚠️ 第 3 波巨人军团！',isHorde:true,interval:1.45,list:['gargantuar','shield','bucket','football','gargantuar','balloon','skate','pole','shield']},
+        {title:'⚠️ 第 4 波超级狂潮！',isHorde:true,interval:1.2,list:['football','skate','balloon','pole','football','shield','bucket','gargantuar','skate','balloon','pole']},
+        {title:'👑 终极决战：糖果僵王降临！',isHorde:true,interval:1.15,list:['boss','shield','football','gargantuar','balloon','pole','skate','football','gargantuar','shield','balloon','bucket','boss']}
+      ]}
+    ];
+    const BOW_COLORS=['#ef4444','#f97316','#f59e0b','#84cc16','#10b981','#06b6d4','#3b82f6','#8b5cf6','#ec4899'];
+    const MAX_PARTICLES=520,MAX_FLOAT_TEXTS=70,MAX_ARROWS=36;
+    const levelTotal=lvl=>lvl.waves.reduce((sum,w)=>sum+w.list.length,0);
+
+    // ============================================================
+    // 2. 音效与中文语音：统一开关，切关/暂停/静音时取消语音
+    // ============================================================
+    let audioCtx=null,soundEnabled=true;
+    function cancelVoice(){try{if('speechSynthesis'in window)window.speechSynthesis.cancel()}catch(_){}}
+    function ensureAudio(){
+      if(!soundEnabled)return null;
+      if(!audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(C){try{audioCtx=new C()}catch(_){return null}}}
+      if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+      return audioCtx;
+    }
+    function tone(freq,dur,type='sine',vol=.14,delay=0,freqEnd=null){
+      const ac=ensureAudio();if(!ac)return;
+      const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);
+      if(freqEnd)o.frequency.exponentialRampToValueAtTime(Math.max(1,freqEnd),t+dur);
+      g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.025);
+    }
+    const SFX={
+      bowShoot(){tone(290,.11,'triangle',.16,0,760);tone(540,.08,'sine',.1,.02,1020)},
+      arrowHit(combo=1){const b=480+Math.min(combo,10)*42;tone(b,.1,'triangle',.19);tone(b*1.25,.12,'triangle',.19,.05);tone(b*1.5,.17,'sine',.17,.11)},
+      boingMiss(){tone(280,.15,'sine',.14,0,185);tone(215,.14,'triangle',.1,.07,255)},
+      plant(){tone(360,.08,'triangle',.14,0,520);tone(540,.11,'triangle',.13,.05,720)},
+      peaShoot(){tone(580,.05,'sine',.055,0,420)},iceShoot(){tone(860,.08,'sine',.065,0,1200)},
+      sunBlast(){tone(220,.16,'sawtooth',.08,0,110);tone(660,.13,'triangle',.11,0,990)},
+      cherryBomb(){tone(160,.32,'sawtooth',.16,0,55);[523,659,784,1046].forEach((f,i)=>tone(f,.16,'triangle',.14,i*.05))},
+      zombiePop(){tone(420,.07,'sine',.12,0,760);tone(680,.11,'sine',.11,.05,1050)},
+      waveHorn(){tone(220,.28,'sawtooth',.12,0,180);tone(180,.36,'sawtooth',.12,.22,145)},
+      vault(){tone(320,.18,'sine',.14,0,680)},mower(){tone(130,.45,'sawtooth',.12,0,260)},
+      win(){[523,659,784,1046,880,1046].forEach((f,i)=>tone(f,.2,'triangle',.18,i*.1))}
+    };
+    function speakZh(text){
+      if(!soundEnabled||!('speechSynthesis'in window))return;
+      try{cancelVoice();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1.08;u.pitch=1.1;window.speechSynthesis.speak(u)}catch(_){ }
+    }
+
+    // ============================================================
+    // 3. 状态、DOM、Canvas 与布局
+    // ============================================================
+    const state={
+      levelIdx:0,status:'start',hearts:3,hits:0,combo:0,maxCombo:0,defeatedCount:0,totalZombiesInLevel:18,
+      waveIdx:0,waveSpawnCursor:0,spawnTimer:1,waveBreakTimer:0,speedMult:1,autoDeploy:true,showDots:false,
+      screenShake:0,heroes:[],zombies:[],mowers:[],projectiles:[],arrows:[],particles:[],floatTexts:[],bubbleExits:[],
+      seedHand:[],selectedSeedUid:null,nextId:1,time:0
+    };
+    const stageWrap=$('stageWrap'),canvas=$('gameCanvas'),ctx=canvas.getContext('2d',{alpha:false});
+    const lvlBtns=[0,1,2,3,4,5].map(i=>$('lvlBtn'+i));
+    const seedBank=$('seedBank'),comboBadge=$('comboBadge'),comboText=$('comboText'),waveLabel=$('waveLabel');
+    const progressBar=$('progressBar'),progressText=$('progressText'),heartsDisplay=$('heartsDisplay');
+    const speedBtn=$('speedBtn'),autoDeployBtn=$('autoDeployBtn'),dotsAssistBtn=$('dotsAssistBtn'),soundToggleBtn=$('soundToggleBtn');
+    const pauseBtn=$('pauseBtn'),restartTopBtn=$('restartTopBtn'),toastBanner=$('toastBanner');
+    const waveAlertBanner=$('waveAlertBanner'),waveAlertTitle=$('waveAlertTitle'),waveAlertSub=$('waveAlertSub'),bowRack=$('bowRack');
+    const startOverlay=$('startOverlay'),startGameBtn=$('startGameBtn'),pauseOverlay=$('pauseOverlay'),resumeBtn=$('resumeBtn');
+    const pauseRestartBtn=$('pauseRestartBtn'),endOverlay=$('endOverlay'),endEmoji=$('endEmoji'),endTitle=$('endTitle');
+    const endSubtitle=$('endSubtitle'),statHits=$('statHits'),statMaxCombo=$('statMaxCombo'),endReplayBtn=$('endReplayBtn'),endNextBtn=$('endNextBtn');
+    let layout={w:960,h:500,gridX:110,gridY:96,cellW:100,cellH:92,lanes:3,cols:6,dpr:1};
+    const bgCanvas=document.createElement('canvas'),bgCtx=bgCanvas.getContext('2d');
+    const tintCanvas=document.createElement('canvas'),tintCtx=tintCanvas.getContext('2d');
+    function drawTintedArt(art,dw,dh,topY,tintColor,alpha){
+      const cw=Math.max(1,Math.ceil(dw)),ch=Math.max(1,Math.ceil(dh));
+      if(tintCanvas.width<cw||tintCanvas.height<ch){tintCanvas.width=Math.max(tintCanvas.width,cw);tintCanvas.height=Math.max(tintCanvas.height,ch)}
+      tintCtx.clearRect(0,0,cw,ch);
+      tintCtx.globalCompositeOperation='source-over';
+      tintCtx.drawImage(art,0,0,cw,ch);
+      tintCtx.globalCompositeOperation='source-atop';
+      tintCtx.fillStyle=tintColor;
+      tintCtx.globalAlpha=alpha;
+      tintCtx.fillRect(0,0,cw,ch);
+      tintCtx.globalAlpha=1;
+      tintCtx.globalCompositeOperation='source-over';
+      ctx.drawImage(tintCanvas,0,0,cw,ch,-dw/2,topY,dw,dh);
+    }
+    const bowBtnEls=Object.create(null),bowFiringTimers=new Map();
+    let toastTimer=0,waveAlertTimer=0,lastTs=0,rafId=0;
+
+    // 兼容旧版 Canvas：统一圆角路径，避免依赖 CanvasRenderingContext2D.roundRect。
+    function rr(c,x,y,w,h,r=6){
+      const q=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+q,y);c.arcTo(x+w,y,x+w,y+h,q);c.arcTo(x+w,y+h,x,y+h,q);c.arcTo(x,y+h,x,y,q);c.arcTo(x,y,x+w,y,q);c.closePath();
+    }
+    function makeEllipseSprite(w,h,stops,stroke){
+      const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const s=c.getContext('2d');s.scale(2,2);
+      const g=s.createRadialGradient(w*.32,h*.22,2,w*.52,h*.52,Math.max(w,h)*.66);stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));
+      s.fillStyle=g;s.strokeStyle=stroke;s.lineWidth=2.2;s.beginPath();s.ellipse(w/2,h/2,w*.43,h*.46,0,0,TAU);s.fill();s.stroke();
+      s.fillStyle='rgba(255,255,255,.2)';s.beginPath();s.ellipse(w*.34,h*.25,w*.14,h*.09,-.45,0,TAU);s.fill();return c;
+    }
+    // 常用渐变球体离屏预绘制，减少每帧重复创建 Gradient。
+    const SPRITES={},ART=Object.create(null),renderZombies=[];
+    function makeTorsoSprite(color){
+      const c=document.createElement('canvas');c.width=64;c.height=58;const s=c.getContext('2d');s.scale(2,2);const g=s.createLinearGradient(-12,-8,12,14);g.addColorStop(0,color);g.addColorStop(1,'#1e293b');s.fillStyle=g;s.strokeStyle='#1e293b';s.lineWidth=2;rr(s,-12,-8,24,21,6);s.fill();s.stroke();return c;
+    }
+    function buildSprites(){
+      // 先构建轻量 Canvas 备用图，外部 PNG 加载失败时仍可正常游玩。
+      SPRITES.pea=makeEllipseSprite(44,44,['#eaffef','#4ade80','#15803d'],'#14532d');
+      SPRITES.ice=makeEllipseSprite(44,44,['#f0f9ff','#7dd3fc','#0284c7'],'#0c4a6e');
+      SPRITES.nut=makeEllipseSprite(48,56,['#fef3c7','#d97706','#78350f'],'#451a03');
+      SPRITES.sun=makeEllipseSprite(38,38,['#ffffff','#fde047','#ea580c'],'#9a3412');
+      SPRITES.target=makeEllipseSprite(40,40,['#fef9c3','#f59e0b','#b45309'],'#ffffff');
+      SPRITES.zombieSkins=Object.create(null);SPRITES.torsos=Object.create(null);
+      Object.values(ZOMBIE_CFG).forEach(z=>{if(!SPRITES.zombieSkins[z.skin])SPRITES.zombieSkins[z.skin]=makeEllipseSprite(34,32,['#e4f3bd',z.skin,'#587a43'],'#1e293b');if(!SPRITES.torsos[z.coat])SPRITES.torsos[z.coat]=makeTorsoSprite(z.coat)});
+
+      // 高清角色与场景资源：与 HTML 同目录的 assets 文件夹配套。
+      const files={
+        bg:'garden_day.jpg',
+        hero_pea:'pea.png',hero_nut:'nut.png',hero_ice:'ice.png',hero_sun:'sun.png',hero_cherry:'cherry.png',
+        zombie_normal:'zombie_normal.png',zombie_cone:'zombie_cone.png',zombie_bucket:'zombie_bucket.png',
+        zombie_skate:'zombie_skate.png',zombie_shield:'zombie_shield.png',zombie_balloon:'zombie_balloon.png',
+        zombie_pole:'zombie_pole.png',zombie_football:'zombie_football.png',
+        zombie_gargantuar:'zombie_gargantuar.png',zombie_boss:'zombie_boss.png'
+      };
+      Object.entries(files).forEach(([key,file])=>{
+        const img=new Image();
+        img.onload=()=>{
+          if(key==='bg'&&layout&&layout.w){buildBackground()}
+          if(typeof draw==='function')draw();
+        };
+        img.src='assets/'+file;
+        ART[key]=img;
+      });
+    }
+
+    // 草坪、天空、围栏等静态层只在布局/关卡主题变化时重绘。
+    function buildBackground(){
+      const {w,h,gridX,gridY,cellW,cellH,lanes,cols,dpr}=layout,theme=LEVELS[state.levelIdx].theme;
+      bgCanvas.width=Math.max(1,Math.ceil(w*dpr));bgCanvas.height=Math.max(1,Math.ceil(h*dpr));bgCtx.setTransform(dpr,0,0,dpr,0,0);
+      const b=bgCtx;b.clearRect(0,0,w,h);
+      // 高清花园底图优先；未加载完成时自动回退到原 Canvas 背景。
+      if(ART.bg&&ART.bg.complete&&ART.bg.naturalWidth){
+        const img=ART.bg,scale=Math.max(w/img.naturalWidth,h/img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+        b.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+        if(theme==='night'){b.fillStyle='rgba(5,12,38,.58)';b.fillRect(0,0,w,h)}
+        else if(theme==='sunset'){b.fillStyle='rgba(255,112,40,.16)';b.fillRect(0,0,w,h)}
+        // 轻量棋盘格描边，保持原有行列与点击判定完全一致。
+        b.save();b.lineWidth=1;
+        for(let r=0;r<lanes;r++)for(let c=0;c<cols;c++){
+          const x=gridX+c*cellW,y=gridY+r*cellH;
+          b.fillStyle=(r+c)%2===0?'rgba(255,255,255,.025)':'rgba(5,45,24,.035)';
+          b.fillRect(x+1,y+1,cellW-2,cellH-2);
+          b.strokeStyle='rgba(235,255,220,.13)';b.strokeRect(x+1.5,y+1.5,cellW-3,cellH-3);
+        }
+        b.restore();
+        const vignette=b.createRadialGradient(w*.5,h*.48,Math.min(w,h)*.25,w*.5,h*.48,Math.max(w,h)*.78);
+        vignette.addColorStop(0,'rgba(2,6,23,0)');vignette.addColorStop(1,theme==='night'?'rgba(2,6,23,.38)':'rgba(2,6,23,.17)');
+        b.fillStyle=vignette;b.fillRect(0,0,w,h);
+        return;
+      }
+      const sky=b.createLinearGradient(0,0,0,gridY+30);
+      if(theme==='night'){sky.addColorStop(0,'#0b1027');sky.addColorStop(1,'#1e3a8a')}
+      else if(theme==='sunset'){sky.addColorStop(0,'#9a3412');sky.addColorStop(.58,'#fb923c');sky.addColorStop(1,'#fed7aa')}
+      else{sky.addColorStop(0,'#38bdf8');sky.addColorStop(1,'#dbeafe')}
+      b.fillStyle=sky;b.fillRect(0,0,w,gridY+24);
+      if(theme==='night'){
+        for(let i=0;i<44;i++){const x=(i*97+23)%Math.max(1,w),y=8+(i*37)%Math.max(16,gridY-24);b.fillStyle=`rgba(255,255,220,${.35+(i%4)*.12})`;b.beginPath();b.arc(x,y,1+(i%3)*.35,0,TAU);b.fill()}
+      }
+      // 太阳/月亮与光晕
+      b.save();b.translate(w-62,34);
+      if(theme==='night'){
+        b.fillStyle='rgba(226,232,240,.18)';b.beginPath();b.arc(0,0,35,0,TAU);b.fill();b.fillStyle='#fef9c3';b.beginPath();b.arc(0,0,20,0,TAU);b.fill();b.fillStyle='#172554';b.beginPath();b.arc(9,-6,16,0,TAU);b.fill();
+      }else{
+        const halo=b.createRadialGradient(0,0,5,0,0,42);halo.addColorStop(0,'rgba(255,244,170,.62)');halo.addColorStop(1,'rgba(255,244,170,0)');b.fillStyle=halo;b.beginPath();b.arc(0,0,42,0,TAU);b.fill();b.fillStyle=theme==='sunset'?'#fb923c':'#fde047';b.beginPath();b.arc(0,0,21,0,TAU);b.fill();
+      }b.restore();
+      // 顶部绿篱与木栅栏
+      const hedgeY=gridY-22;b.fillStyle=theme==='night'?'#064e3b':'#15803d';b.fillRect(0,hedgeY,w,26);
+      for(let x=10;x<w+30;x+=46){b.fillStyle=theme==='night'?(Math.floor(x/46)%2?'#047857':'#065f46'):(Math.floor(x/46)%2?'#22c55e':'#16a34a');b.beginPath();b.arc(x,hedgeY+4,24,Math.PI,0);b.fill()}
+      b.fillStyle=theme==='night'?'#cbd5e1':'#fef3c7';b.strokeStyle='#78350f';b.lineWidth=1.4;
+      for(let x=gridX;x<w;x+=34){b.beginPath();b.moveTo(x,hedgeY+10);b.lineTo(x+6,hedgeY+3);b.lineTo(x+12,hedgeY+10);b.lineTo(x+12,hedgeY+22);b.lineTo(x,hedgeY+22);b.closePath();b.fill();b.stroke()}
+      // 草坪底色与左侧屋檐/门廊
+      const lawn=b.createLinearGradient(0,gridY,0,h);lawn.addColorStop(0,theme==='night'?'#0f5136':'#22a447');lawn.addColorStop(1,theme==='night'?'#06452f':'#15803d');b.fillStyle=lawn;b.fillRect(0,gridY-2,w,h-gridY+2);
+      const porch=b.createLinearGradient(0,gridY,gridX,gridY);porch.addColorStop(0,'#57534e');porch.addColorStop(1,'#a8a29e');b.fillStyle=porch;b.fillRect(0,gridY-4,gridX-4,lanes*cellH+10);
+      b.fillStyle='#991b1b';b.fillRect(0,0,Math.max(24,gridX*.34),h);b.fillStyle='#fef3c7';b.fillRect(Math.max(22,gridX*.34)-4,0,5,h);
+      // 棋盘格草坪、叶片与柔和顶部高光
+      const light=theme==='night'?'#15803d':theme==='sunset'?'#4ade80':'#4ade80',dark=theme==='night'?'#166534':'#22c55e';
+      for(let r=0;r<lanes;r++)for(let c=0;c<cols;c++){
+        const x=gridX+c*cellW,y=gridY+r*cellH,alt=(r+c)%2===0;b.fillStyle=alt?light:dark;b.fillRect(x,y,cellW,cellH);
+        b.fillStyle=alt?'rgba(255,255,255,.11)':'rgba(0,0,0,.055)';b.fillRect(x,y,cellW,3);
+        // 固定种子的草叶，背景缓存后不会在每帧重复生成
+        for(let k=0;k<5;k++){const gx=x+((c*17+r*31+k*23)%Math.max(12,cellW-8))+4,gy=y+((r*19+c*13+k*11)%Math.max(12,cellH-8))+4;b.strokeStyle=theme==='night'?'rgba(190,255,190,.12)':'rgba(240,255,220,.18)';b.lineWidth=1;b.beginPath();b.moveTo(gx,gy+3);b.lineTo(gx+((k%2)?2:-2),gy-2);b.stroke()}
+      }
+      b.fillStyle='#14532d';b.fillRect(gridX,gridY+lanes*cellH,w-gridX,6);
+      // 草坪外缘柔光与暗角：一次绘制并缓存
+      const edge=b.createLinearGradient(gridX,0,gridX+18,0);edge.addColorStop(0,'rgba(0,0,0,.24)');edge.addColorStop(1,'rgba(0,0,0,0)');b.fillStyle=edge;b.fillRect(gridX,gridY,18,lanes*cellH);
+      const vignette=b.createRadialGradient(w*.5,h*.48,Math.min(w,h)*.24,w*.5,h*.48,Math.max(w,h)*.76);vignette.addColorStop(0,'rgba(2,6,23,0)');vignette.addColorStop(1,theme==='night'?'rgba(2,6,23,.34)':'rgba(2,6,23,.16)');b.fillStyle=vignette;b.fillRect(0,0,w,h);
+    }
+    function computeLayout(rescale=false){
+      const rect=stageWrap.getBoundingClientRect(),oldW=layout.w||rect.width||960,oldH=layout.h||rect.height||500,w=Math.max(320,rect.width),h=Math.max(240,rect.height),dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt(8000000/(w*h)));
+      const lvl=LEVELS[state.levelIdx],leftPad=Math.max(72,Math.min(122,w*.12)),rightPad=Math.max(26,Math.min(64,w*.06));
+      const topPad=Math.max(66,Math.min(104,h*.19)),bottomPad=Math.max(12,h*.035),availW=w-leftPad-rightPad,availH=h-topPad-bottomPad;
+      const cellW=availW/lvl.cols,cellH=Math.min(118,availH/lvl.lanes),gridY=topPad+(availH-cellH*lvl.lanes)/2;
+      layout={w,h,gridX:leftPad,gridY,cellW,cellH,lanes:lvl.lanes,cols:lvl.cols,dpr};
+      canvas.width=Math.max(1,Math.round(w*dpr));canvas.height=Math.max(1,Math.round(h*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;
+      if(rescale&&oldW>0&&oldH>0){
+        const sx=w/oldW,sy=h/oldH;state.zombies.forEach(z=>z.x*=sx);
+        state.projectiles.forEach(p=>{p.x*=sx;p.y=laneY(p.lane)-10});
+        state.arrows.forEach(a=>{a.x*=sx;a.sx*=sx;a.tx*=sx;a.y*=sy;a.sy=h-6;const z=state.zombies.find(v=>v.id===a.targetZombieId&&v.hp>0);if(z)a.ty=laneY(z.lane)-(z.flying?76:52)*ZOMBIE_CFG[z.type].scale;else a.ty*=sy});
+        state.mowers.forEach(m=>{if(m.active||m.spent)m.x*=sx;else m.x=layout.gridX-30});
+        state.particles.forEach(p=>{p.x*=sx;p.y*=sy});state.floatTexts.forEach(f=>{f.x*=sx;f.y*=sy});state.bubbleExits.forEach(b=>{b.x*=sx;b.y*=sy});
+      }
+      buildBackground();
+    }
+    const laneY=r=>layout.gridY+r*layout.cellH+layout.cellH*.56;
+    const colX=c=>layout.gridX+c*layout.cellW+layout.cellW*.5;
+
+    // ============================================================
+    // 4. UI 构建、提示计时器、HUD 与种子卡槽事件委托
+    // ============================================================
+    function clearUiTimers(cancelSpeech=true){
+      if(toastTimer){clearTimeout(toastTimer);toastTimer=0}if(waveAlertTimer){clearTimeout(waveAlertTimer);waveAlertTimer=0}
+      bowFiringTimers.forEach(t=>clearTimeout(t));bowFiringTimers.clear();Object.values(bowBtnEls).forEach(b=>b.classList.remove('firing'));
+      toastBanner.classList.add('opacity-0','-translate-y-2');toastBanner.classList.remove('opacity-100','translate-y-0');waveAlertBanner.classList.add('hidden');waveAlertBanner.classList.remove('wave-banner-anim');
+      if(cancelSpeech)cancelVoice();
+    }
+    function showToast(msg,dur=2400){
+      toastBanner.textContent=msg;toastBanner.classList.remove('opacity-0','-translate-y-2');toastBanner.classList.add('opacity-100','translate-y-0');
+      if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toastBanner.classList.add('opacity-0','-translate-y-2');toastBanner.classList.remove('opacity-100','translate-y-0');toastTimer=0},dur);
+    }
+    function showWaveBanner(title,sub){
+      waveAlertTitle.textContent=title;waveAlertSub.textContent=sub;waveAlertBanner.classList.remove('hidden','wave-banner-anim');void waveAlertBanner.offsetWidth;waveAlertBanner.classList.add('wave-banner-anim');
+      if(waveAlertTimer)clearTimeout(waveAlertTimer);waveAlertTimer=setTimeout(()=>{waveAlertBanner.classList.add('hidden');waveAlertTimer=0},2350);
+    }
+    function updateHUD(){
+      const lvl=LEVELS[state.levelIdx],total=state.totalZombiesInLevel,pct=Math.min(100,Math.round(state.defeatedCount/Math.max(1,total)*100));
+      progressBar.style.width=pct+'%';progressText.textContent=state.defeatedCount+'/'+total;waveLabel.textContent=`第${Math.min(state.waveIdx+1,lvl.waves.length)}/${lvl.waves.length}波`;
+      heartsDisplay.textContent='❤️'.repeat(Math.max(0,state.hearts))+'🤍'.repeat(Math.max(0,3-state.hearts));comboText.textContent=state.combo+'连击';comboBadge.style.transform=state.combo>0?'scale(1.06)':'scale(1)';
+      lvlBtns.forEach((btn,i)=>{btn.className=i===state.levelIdx?'lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black bg-emerald-500 text-white shadow whitespace-nowrap':'lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap'});
+    }
+    function miniHeroSvg(id){
+      return `<img src="assets/${id}.png" class="w-7 h-7 object-contain drop-shadow-sm" alt="">`;
+    }
+    function renderSeedBank(){
+      seedBank.innerHTML='';
+      if(!state.seedHand.length){const hint=document.createElement('span');hint.className='text-[11px] font-bold text-amber-200/80 px-1 whitespace-nowrap';hint.textContent=state.autoDeploy?'🌱 射中自动召唤英雄':'🌱 射中领取英雄卡';seedBank.appendChild(hint);return}
+      for(const item of state.seedHand){
+        const cfg=HERO_CARDS[item.cardId],selected=state.selectedSeedUid===item.uid,btn=document.createElement('button');btn.type='button';btn.dataset.seedUid=String(item.uid);btn.setAttribute('aria-pressed',String(selected));
+        btn.className=`seed-card btn-pop flex items-center gap-1 px-2 py-0.5 rounded-xl text-slate-900 shrink-0 ${selected?'selected':''}`;
+        btn.innerHTML=`${miniHeroSvg(item.cardId)}<div class="text-left leading-tight"><div class="text-[10px] font-black">${cfg.name}</div><div class="text-[9px] font-extrabold ${cfg.kind==='item'?'text-rose-600':'text-emerald-700'}">${cfg.kind==='item'?'⚡引爆':selected?'👇草坪':'摆放'}</div></div>`;
+        seedBank.appendChild(btn);
+      }
+    }
+    function buildBowRack(){
+      bowRack.innerHTML='';
+      for(let n=1;n<=9;n++){
+        const btn=document.createElement('button'),color=BOW_COLORS[n-1];btn.type='button';btn.id='bowBtn'+n;btn.dataset.bow=String(n);btn.setAttribute('aria-label',`发射${n}号弓箭`);
+        btn.className='bow-btn flex flex-col items-center justify-center py-1.5 sm:py-2 px-1 rounded-2xl border-2 border-amber-200/80 shadow-lg select-none';
+        btn.style.background=`linear-gradient(180deg,${color} 0%,#1e293b 135%)`;btn.style.boxShadow='0 4px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45)';
+        btn.innerHTML=`<svg viewBox="0 0 44 26" class="w-8 h-5 sm:w-10 sm:h-6 pointer-events-none drop-shadow"><path d="M8 22Q22 2 36 22" fill="none" stroke="#fef3c7" stroke-width="3.2" stroke-linecap="round"/><line x1="8" y1="22" x2="36" y2="22" stroke="#fde68a" stroke-width="1.3" stroke-opacity=".8"/><line x1="22" y1="24" x2="22" y2="4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><polygon points="22,1 17,8 27,8" fill="#fef08a"/></svg><span class="text-xl sm:text-2xl font-black text-white leading-none drop-shadow">${n}</span>`;
+        bowRack.appendChild(btn);bowBtnEls[n]=btn;
+      }
+    }
+
+    // ============================================================
+    // 5. 数字目标、弓箭命中与奖励部署
+    // ============================================================
+    function makeNumberTarget(){const totals=LEVELS[state.levelIdx].totals,total=totals[Math.floor(Math.random()*totals.length)],given=1+Math.floor(Math.random()*(total-1));return{total,given,answer:total-given}}
+    function getBowOrigin(num){
+      const btn=bowBtnEls[num];if(!btn)return{x:layout.w*num/10,y:layout.h-10};const sr=stageWrap.getBoundingClientRect(),br=btn.getBoundingClientRect();return{x:br.left+br.width/2-sr.left,y:layout.h-6};
+    }
+    function fireBowArrow(num){
+      if(state.status!=='playing')return;ensureAudio();
+      const btn=bowBtnEls[num];if(btn){btn.classList.add('firing');const old=bowFiringTimers.get(num);if(old)clearTimeout(old);const timer=setTimeout(()=>{btn.classList.remove('firing');bowFiringTimers.delete(num)},135);bowFiringTimers.set(num,timer)}
+      let first=null,exact=null;
+      for(const z of state.zombies){if(!z.target||z.hp<=0||z.x>=layout.w+35)continue;if(!first||z.x<first.x)first=z;if(z.target.answer===num&&(!exact||z.x<exact.x))exact=z}
+      const target=exact||first;if(!target){showToast('僵尸马上到达，准备好射箭！',1400);return}
+      if(state.arrows.length>=MAX_ARROWS)state.arrows.shift();
+      const origin=getBowOrigin(num),ty=laneY(target.lane)-(target.flying?76:52)*ZOMBIE_CFG[target.type].scale;
+      SFX.bowShoot();state.arrows.push({x:origin.x,y:origin.y,sx:origin.x,sy:origin.y,tx:target.x,ty,t:0,dur:.25,num,color:BOW_COLORS[num-1],targetZombieId:target.id,isMatch:!!exact,total:target.target.total,given:target.target.given,answer:target.target.answer,angle:-Math.PI/2});
+    }
+    function onArrowImpact(a){
+      const z=state.zombies.find(v=>v.id===a.targetZombieId),valid=!!(a.isMatch&&z&&z.hp>0&&z.target&&z.target.total===a.total&&z.target.given===a.given&&z.target.answer===a.num);
+      const ix=z?z.x:a.tx,iy=z?laneY(z.lane)-(z.flying?76:52)*ZOMBIE_CFG[z.type].scale:a.ty;
+      if(valid){
+        state.hits++;state.combo++;state.maxCombo=Math.max(state.maxCombo,state.combo);state.screenShake=7;SFX.arrowHit(state.combo);spawnBurst(ix,iy,a.color,18);spawnBurst(ix,iy,'#fef08a',10);
+        let bonus='';if(z.hasShield){z.hasShield=false;bonus='💥 铁门击碎！'}else if(z.flying){z.flying=false;bonus='🎈 气球戳破！'}else if(z.hasPole){z.hasPole=false;bonus='⚡ 撑杆打断！'}
+        const dmg=z.type==='boss'?125:z.type==='gargantuar'?115:85;z.hp-=dmg;z.hitFlash=.24;z.x=Math.min(layout.w-15,z.x+24);
+        const eq=`${a.total} = ${a.given} + ${a.num}!`,rewardId=rewardForHit(a.total,state.hits),rewardCfg=HERO_CARDS[rewardId];
+        pushFloatText({x:ix,y:iy-12,vy:-44,text:eq,subtext:bonus||`✨ 召唤 ${rewardCfg.name}!`,color:'#fef08a',life:1.3,maxLife:1.3,scale:1.12});
+        if(z.hp>0)z.target=makeNumberTarget();else z.target=null;
+        grantReward(rewardId,z.lane);updateHUD();
+      }else{
+        state.combo=0;SFX.boingMiss();spawnBurst(ix,iy,'#e2e8f0',7);
+        const right=a.answer;pushFloatText({x:ix,y:iy-10,vy:-30,text:'差一点！',subtext:`${a.total} = ${a.given} + ${right}`,color:'#bae6fd',life:1.4,maxLife:1.4,scale:.95});
+        speakZh(`${a.total}分成${a.given}和${right}`);updateHUD();
+      }
+    }
+    function grantReward(cardId,lane){
+      const cfg=HERO_CARDS[cardId];if(cfg.kind==='item'){if(state.autoDeploy)triggerCherryBomb(null);else addSeedToHand(cardId);return}
+      if(state.autoDeploy){if(!autoPlaceHero(cardId,lane))addSeedToHand(cardId)}else addSeedToHand(cardId);
+    }
+    function autoPlaceHero(cardId,preferredLane){
+      const lvl=LEVELS[state.levelIdx],laneOrder=[preferredLane];for(let r=0;r<lvl.lanes;r++)if(r!==preferredLane)laneOrder.push(r);
+      const cols=cardId==='nut'?[3,4,2,5,1,0]:[0,1,2,3,4,5,6];
+      for(const r of laneOrder)for(const c of cols){if(c>=lvl.cols)continue;let occupied=false;for(const h of state.heroes)if(h.lane===r&&h.col===c){occupied=true;break}if(!occupied){placeHeroAt(cardId,r,c);return true}}
+      const upgrade=state.heroes.find(h=>h.lane===preferredLane&&h.type==='pea'&&cardId!=='pea');
+      if(upgrade){upgrade.type=cardId;upgrade.hp=HERO_CARDS[cardId].hp;upgrade.maxHp=HERO_CARDS[cardId].hp;upgrade.recoil=1;spawnBurst(colX(upgrade.col),laneY(upgrade.lane),'#fef08a',16);return true}
+      const heal=state.heroes.find(h=>h.lane===preferredLane)||state.heroes[0];if(heal){heal.hp=heal.maxHp;heal.recoil=.8;return true}return false;
+    }
+    function placeHeroAt(cardId,lane,col){
+      if(lane<0||lane>=layout.lanes||col<0||col>=layout.cols)return;
+      const cfg=HERO_CARDS[cardId];state.heroes.push({id:state.nextId++,type:cardId,lane,col,hp:cfg.hp,maxHp:cfg.hp,fireTimer:.35,recoil:1,phase:Math.random()*TAU});
+      if(state.status==='playing')SFX.plant();spawnBurst(colX(col),laneY(lane),cfg.accent,12);
+    }
+    function addSeedToHand(cardId){
+      if(state.seedHand.length>=4){const removed=state.seedHand.shift();if(state.selectedSeedUid===removed.uid)state.selectedSeedUid=null}
+      const uid=state.nextId++;state.seedHand.push({uid,cardId});if(HERO_CARDS[cardId].kind==='hero'&&!state.selectedSeedUid)state.selectedSeedUid=uid;renderSeedBank();
+    }
+    function triggerCherryBomb(uid){
+      if(uid!==null&&uid!==undefined)state.seedHand=state.seedHand.filter(c=>c.uid!==uid);
+      SFX.cherryBomb();state.screenShake=11;showToast('🍒 樱桃冲击波！全屏重创僵尸大军！',2000);
+      for(const z of state.zombies){z.hp-=140;z.hitFlash=.35;if(z.flying)z.flying=false;if(z.hasShield)z.hasShield=false;spawnBurst(z.x,laneY(z.lane),'#ef4444',16)}
+      renderSeedBank();
+    }
+
+    // ============================================================
+    // 6. 波次初始化、僵尸生成与主模拟
+    // ============================================================
+    function pushFloatText(item){if(state.floatTexts.length>=MAX_FLOAT_TEXTS)state.floatTexts.shift();state.floatTexts.push(item)}
+    function spawnBurst(x,y,color,count=12){
+      for(let i=0;i<count&&state.particles.length<MAX_PARTICLES;i++){
+        const ang=TAU*i/count+Math.random()*.5,spd=45+Math.random()*115;
+        state.particles.push({x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd-35,life:.5+Math.random()*.35,maxLife:.85,color,size:3.5+Math.random()*4.5,gravity:165});
+      }
+    }
+    function clearGameArrays(){state.heroes=[];state.zombies=[];state.mowers=[];state.projectiles=[];state.arrows=[];state.particles=[];state.floatTexts=[];state.bubbleExits=[];state.seedHand=[];state.selectedSeedUid=null}
+    function initLevel(idx,autoStart=true){
+      clearUiTimers(true);state.levelIdx=clamp(idx,0,LEVELS.length-1);const lvl=LEVELS[state.levelIdx];
+      state.status=autoStart?'playing':'start';state.hearts=3;state.hits=0;state.combo=0;state.maxCombo=0;state.defeatedCount=0;state.totalZombiesInLevel=levelTotal(lvl);
+      state.waveIdx=0;state.waveSpawnCursor=0;state.spawnTimer=.8;state.waveBreakTimer=0;state.screenShake=0;state.time=0;state.nextId=1;clearGameArrays();
+      computeLayout(false);for(let r=0;r<lvl.lanes;r++)state.mowers.push({lane:r,x:layout.gridX-30,active:false,spent:false});
+      placeHeroAt('pea',Math.floor(lvl.lanes/2),0);
+      pauseOverlay.classList.add('hidden');endOverlay.classList.add('hidden');waveAlertBanner.classList.add('hidden');
+      if(autoStart){startOverlay.classList.add('hidden');showWaveBanner(lvl.name,`${lvl.waves.length}大波次 · 共${state.totalZombiesInLevel}只僵尸来袭！`);spawnNextWaveZombie()}
+      else startOverlay.classList.remove('hidden');
+      pauseBtn.textContent='⏸️';updateHUD();renderSeedBank();
+    }
+    function spawnZombieByType(typeId,forcedLane=null){
+      const lvl=LEVELS[state.levelIdx],cfg=ZOMBIE_CFG[typeId],lane=forcedLane!==null?forcedLane:(typeId==='boss'?Math.floor(lvl.lanes/2):Math.floor(Math.random()*lvl.lanes));
+      const maxHp=Math.round(cfg.hp*(1+state.levelIdx*.08));
+      state.zombies.push({id:state.nextId++,type:typeId,lane,x:layout.w+18+Math.random()*24,hp:maxHp,maxHp,slowTimer:0,hitFlash:0,eatTimer:0,walkPhase:Math.random()*TAU,
+        hasShield:cfg.armor==='shield',flying:cfg.armor==='balloon',hasPole:cfg.armor==='pole',vaultAnim:0,bossSummonTimer:typeId==='boss'?7.5:0,summonFlash:0,target:makeNumberTarget()});
+    }
+    function spawnNextWaveZombie(){
+      const lvl=LEVELS[state.levelIdx];if(state.waveIdx>=lvl.waves.length)return;const wave=lvl.waves[state.waveIdx];if(state.waveSpawnCursor>=wave.list.length)return;
+      spawnZombieByType(wave.list[state.waveSpawnCursor++]);
+      // 狂潮波次开头保留原版的双只突发生成节奏。
+      if(wave.isHorde&&state.waveSpawnCursor<wave.list.length&&state.waveSpawnCursor<=2)spawnZombieByType(wave.list[state.waveSpawnCursor++]);
+      state.spawnTimer=wave.interval;
+      if(state.waveSpawnCursor>=wave.list.length){state.waveIdx++;state.waveSpawnCursor=0;if(state.waveIdx<lvl.waves.length)state.waveBreakTimer=3.2}
+      updateHUD();
+    }
+    function update(rawDt){
+      // 暂停/开始/结算状态完全冻结模拟时间、粒子与波次计时。
+      if(state.status!=='playing')return;
+      const dt=Math.min(.05,rawDt)*state.speedMult;state.time+=dt;if(state.screenShake>0)state.screenShake=Math.max(0,state.screenShake-rawDt*28);
+      const lvl=LEVELS[state.levelIdx];
+      // 波次调度
+      if(state.waveIdx<lvl.waves.length){
+        if(state.waveBreakTimer>0){state.waveBreakTimer-=dt;if(state.waveBreakTimer<=0){const next=lvl.waves[state.waveIdx];if(next.isHorde){SFX.waveHorn();showWaveBanner(next.title,`第${state.waveIdx+1}/${lvl.waves.length}波 · 快速连射神箭！`);speakZh('一大波僵尸正在接近')}else showToast(next.title,2000);state.spawnTimer=.6;updateHUD()}}
+        else{state.spawnTimer-=dt;if(state.spawnTimer<=0)spawnNextWaveZombie()}
+      }
+      // 神箭飞行：目标被击败/逃走后保留末端坐标，落空不误判为命中。
+      for(let i=state.arrows.length-1;i>=0;i--){
+        const a=state.arrows[i],z=state.zombies.find(v=>v.id===a.targetZombieId&&v.hp>0);
+        if(z){a.tx=z.x;a.ty=laneY(z.lane)-(z.flying?76:52)*ZOMBIE_CFG[z.type].scale}
+        a.t+=rawDt/a.dur;const u=Math.min(1,a.t),cx=(a.sx+a.tx)*.5,cy=Math.min(a.sy,a.ty)-92,px=a.x,py=a.y;
+        a.x=(1-u)*(1-u)*a.sx+2*(1-u)*u*cx+u*u*a.tx;a.y=(1-u)*(1-u)*a.sy+2*(1-u)*u*cy+u*u*a.ty;a.angle=Math.atan2(a.y-py,a.x-px);
+        if(Math.random()<.7&&state.particles.length<MAX_PARTICLES)state.particles.push({x:a.x,y:a.y,vx:(Math.random()-.5)*25,vy:(Math.random()-.5)*25,life:.22,maxLife:.22,color:a.color,size:3.5,gravity:0});
+        if(a.t>=1){onArrowImpact(a);state.arrows.splice(i,1)}
+      }
+      // 植物英雄：按行索敌，后坐力与射击冷却随游戏速度推进。
+      for(const h of state.heroes){h.phase+=dt*3.8;if(h.recoil>0)h.recoil=Math.max(0,h.recoil-dt*4.5);const cfg=HERO_CARDS[h.type];if(!cfg.fireRate)continue;
+        let hasTarget=false;for(const z of state.zombies)if(z.hp>0&&z.lane===h.lane&&z.x>colX(h.col)-8){hasTarget=true;break}if(!hasTarget)continue;
+        h.fireTimer-=dt;if(h.fireTimer<=0){h.fireTimer=cfg.fireRate;h.recoil=1;if(h.type==='ice')SFX.iceShoot();else if(h.type==='sun')SFX.sunBlast();else SFX.peaShoot();state.projectiles.push({x:colX(h.col)+24,y:laneY(h.lane)-10,lane:h.lane,vx:h.type==='sun'?360:320,dmg:cfg.dmg,kind:h.type})}
+      }
+      // 豌豆/寒冰/太阳弹：飞行物逐个命中，太阳弹保留邻近行溅射。
+      for(let i=state.projectiles.length-1;i>=0;i--){
+        const p=state.projectiles[i];p.x+=p.vx*dt;if(p.x>layout.w+30){state.projectiles.splice(i,1);continue}
+        let hit=null;for(const z of state.zombies){if(z.hp<=0||z.lane!==p.lane||(z.flying&&p.kind==='pea'))continue;if(Math.abs(z.x-p.x)<28*ZOMBIE_CFG[z.type].scale){hit=z;break}}
+        if(!hit)continue;const shieldMul=hit.hasShield&&p.kind==='pea'?.35:1;hit.hp-=Math.round(p.dmg*shieldMul);hit.hitFlash=.12;if(p.kind==='ice')hit.slowTimer=3.6;
+        if(p.kind==='sun'){for(const other of state.zombies){if(other!==hit&&other.hp>0&&Math.abs(other.x-hit.x)<105&&Math.abs(other.lane-hit.lane)<=1){other.hp-=Math.round(p.dmg*.55);other.hitFlash=.12}}spawnBurst(p.x,p.y,'#fbbf24',12)}
+        else spawnBurst(p.x,p.y,p.kind==='ice'?'#38bdf8':'#4ade80',6);state.projectiles.splice(i,1);
+      }
+      // 割草机触发后横扫整行，击杀统一由僵尸更新阶段结算，避免重复计数。
+      for(const m of state.mowers){if(!m.active||m.spent)continue;m.x+=450*dt;for(const z of state.zombies)if(z.hp>0&&z.lane===m.lane&&Math.abs(z.x-m.x)<36){z.hp=0;spawnBurst(z.x,laneY(z.lane),'#ef4444',12)}if(m.x>layout.w+60){m.active=false;m.spent=true}}
+      // 僵尸、Boss召唤、撑杆跳、啃食与草坪突破。
+      for(let i=state.zombies.length-1;i>=0;i--){
+        const z=state.zombies[i],cfg=ZOMBIE_CFG[z.type];z.walkPhase+=dt*(z.slowTimer>0?2.8:5.5);if(z.slowTimer>0)z.slowTimer=Math.max(0,z.slowTimer-dt);if(z.hitFlash>0)z.hitFlash=Math.max(0,z.hitFlash-dt);if(z.vaultAnim>0)z.vaultAnim=Math.max(0,z.vaultAnim-dt*2.5);if(z.summonFlash>0)z.summonFlash=Math.max(0,z.summonFlash-dt);
+        if(z.hp>0&&z.type==='boss'&&z.x<layout.w-40){z.bossSummonTimer-=dt;if(z.bossSummonTimer<=0){z.bossSummonTimer=8.5;const ml=Math.floor(Math.random()*lvl.lanes);state.totalZombiesInLevel++;spawnZombieByType(Math.random()<.5?'skate':'balloon',ml);z.summonFlash=1;spawnBurst(z.x,laneY(z.lane)-30,'#c084fc',18);showToast('👑 糖果僵王召唤了援军！',1800);updateHUD()}}
+        if(z.hp<=0){SFX.zombiePop();state.bubbleExits.push({x:z.x,y:laneY(z.lane),vy:-68,life:1.4,skin:cfg.skin});spawnBurst(z.x,laneY(z.lane),'#fef08a',12);state.zombies.splice(i,1);state.defeatedCount++;updateHUD();continue}
+        let blocker=null;if(!z.flying){for(const h of state.heroes){const hx=colX(h.col);if(h.lane===z.lane&&Math.abs(hx-z.x)<35&&hx<=z.x+14){blocker=h;break}}}
+        if(blocker){
+          if(z.hasPole){z.hasPole=false;z.vaultAnim=1;z.x=colX(blocker.col)-layout.cellW*.65;SFX.vault();pushFloatText({x:z.x+20,y:laneY(z.lane)-45,vy:-30,text:'🤸 撑杆跃过！',subtext:'',color:'#fde047',life:1,maxLife:1,scale:.9})}
+          else{z.eatTimer+=dt;const heavy=z.type==='gargantuar'||z.type==='boss',biteRate=heavy?.65:.8,biteDmg=heavy?45:22;if(z.eatTimer>=biteRate){z.eatTimer=0;blocker.hp-=biteDmg;blocker.recoil=.6;if(blocker.hp<=0){spawnBurst(colX(blocker.col),laneY(blocker.lane),'#fde68a',10);const hi=state.heroes.indexOf(blocker);if(hi>=0)state.heroes.splice(hi,1)}}}
+        }else{const slow=z.slowTimer>0?.45:1,speedBoost=1+state.levelIdx*.05;z.x-=cfg.speed*slow*speedBoost*dt}
+        if(z.x<layout.gridX-10){const mower=state.mowers.find(m=>m.lane===z.lane&&!m.spent);if(mower&&!mower.active){mower.active=true;SFX.mower();showToast('🚜 小割草机出动！清扫整排僵尸！',2000)}else if(!mower||mower.spent){state.zombies.splice(i,1);state.hearts=Math.max(0,state.hearts-1);state.defeatedCount++;SFX.boingMiss();updateHUD();if(state.hearts<=0){triggerEnd(false);return}}}
+      }
+      // 粒子、飘字与击败气泡采用倒序原地删除，避免每帧创建过滤数组。
+      for(let i=state.particles.length-1;i>=0;i--){const p=state.particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.gravity*dt;p.life-=dt;if(p.life<=0)state.particles.splice(i,1)}
+      for(let i=state.floatTexts.length-1;i>=0;i--){const f=state.floatTexts[i];f.y+=f.vy*dt;f.life-=dt;if(f.life<=0)state.floatTexts.splice(i,1)}
+      for(let i=state.bubbleExits.length-1;i>=0;i--){const b=state.bubbleExits[i];b.y+=b.vy*dt;b.x+=Math.sin(state.time*6+i)*20*dt;b.life-=dt;if(b.life<=0)state.bubbleExits.splice(i,1)}
+      if(state.waveIdx>=lvl.waves.length&&state.zombies.length===0&&state.arrows.length===0&&state.hearts>0)triggerEnd(true);
+    }
+    function triggerEnd(won){
+      if(state.status==='won'||state.status==='lost')return;state.status=won?'won':'lost';clearUiTimers(true);state.arrows.length=0;state.projectiles.length=0;pauseOverlay.classList.add('hidden');endOverlay.classList.remove('hidden');
+      statHits.textContent=state.hits+'次';statMaxCombo.textContent=state.maxCombo+'连击';
+      if(won){SFX.win();endEmoji.textContent='🏆';endTitle.textContent='太帅了！狂潮守住啦！';endTitle.className='text-2xl sm:text-3xl font-black text-emerald-700';endSubtitle.textContent=LEVELS[state.levelIdx].name+' 通关成功！';endNextBtn.classList.remove('hidden');endNextBtn.textContent=state.levelIdx<LEVELS.length-1?`进入第${state.levelIdx+2}关 ▶`:'重战第1关 🌻';speakZh('太帅了，全部僵尸波次都守住啦')}
+      else{endEmoji.textContent='🍬';endTitle.textContent='防线被僵尸突破啦！';endTitle.className='text-2xl sm:text-3xl font-black text-rose-600';endSubtitle.textContent='这关很有挑战性，调整节奏再来一局！';endNextBtn.classList.add('hidden');speakZh('没关系，我们再来挑战一次吧')}
+    }
+
+    // ============================================================
+    // 7. 高品质 Canvas 绘制：背景缓存 + 分层植物/僵尸/特效
+    // ============================================================
+    function drawCloud(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.arc(x+r*.9,y-5,r*.85,0,TAU);ctx.arc(x+r*1.7,y+2,r*.7,0,TAU);ctx.fill()}
+    function drawLawnmower(x,y,active){
+      ctx.save();ctx.translate(x,y+(active?Math.sin(state.time*40)*2:0));ctx.strokeStyle='#cbd5e1';ctx.lineWidth=2.8;ctx.beginPath();ctx.moveTo(-10,-2);ctx.lineTo(-19,-20);ctx.stroke();
+      ctx.fillStyle='#dc2626';ctx.strokeStyle='#7f1d1d';ctx.lineWidth=2;rr(ctx,-13,-9,26,15,5);ctx.fill();ctx.stroke();ctx.fillStyle='#e2e8f0';ctx.fillRect(-5,-14,10,5);ctx.fillStyle='#1e293b';ctx.beginPath();ctx.arc(-8,7,6,0,TAU);ctx.arc(8,7,6,0,TAU);ctx.fill();
+      if(active){ctx.strokeStyle='rgba(254,240,138,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-18,-15);ctx.lineTo(-26,-21);ctx.stroke()}ctx.restore();
+    }
+    function drawHero(h){
+      const cx=colX(h.col),cy=laneY(h.lane),sc=Math.min(1,layout.cellH/92),sway=Math.sin(h.phase)*2.2,kick=h.recoil*5;
+      const art=ART['hero_'+h.type];
+      if(art&&art.complete&&art.naturalWidth){
+        const maxW=layout.cellW*.91,maxH=layout.cellH*.98,fit=Math.min(maxW/art.naturalWidth,maxH/art.naturalHeight);
+        const dw=art.naturalWidth*fit,dh=art.naturalHeight*fit,baseY=cy+17*sc+Math.sin(h.phase)*1.5;
+        ctx.save();ctx.translate(cx-kick*.35,baseY);
+        ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,1,Math.max(18,dw*.31),Math.max(5,layout.cellH*.075),0,0,TAU);ctx.fill();
+        if(h.type==='sun'){
+          const glow=ctx.createRadialGradient(0,-dh*.55,3,0,-dh*.55,dh*.62);
+          glow.addColorStop(0,'rgba(255,205,65,.30)');glow.addColorStop(1,'rgba(255,170,35,0)');
+          ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,-dh*.55,dh*.62,0,TAU);ctx.fill();
+        }
+        ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+        ctx.drawImage(art,-dw/2,-dh,dw,dh);
+        ctx.restore();
+        if(h.hp<h.maxHp){
+          const bw=Math.min(48,layout.cellW*.48),by=cy-layout.cellH*.72;
+          ctx.fillStyle='rgba(15,23,42,.82)';rr(ctx,cx-bw/2,by,bw,5,3);
+          ctx.fillStyle='#4ade80';ctx.fillRect(cx-bw/2+1,by+1,(bw-2)*Math.max(0,h.hp/h.maxHp),3);
+        }
+        return;
+      }
+      ctx.save();ctx.translate(cx-kick*.5,cy);ctx.scale(sc,sc);ctx.fillStyle='rgba(0,0,0,.23)';ctx.beginPath();ctx.ellipse(0,22,22,7,0,0,TAU);ctx.fill();
+      if(h.type==='pea'||h.type==='ice'){
+        const ice=h.type==='ice',leaf=ice?'#0284c7':'#15803d';ctx.fillStyle=leaf;ctx.beginPath();ctx.ellipse(-11,18,12,5.5,-.35,0,TAU);ctx.ellipse(11,18,12,5.5,.35,0,TAU);ctx.fill();
+        ctx.strokeStyle=ice?'#0369a1':'#16a34a';ctx.lineWidth=6.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,18);ctx.quadraticCurveTo(-5,5,sway*.5,-8);ctx.stroke();
+        ctx.save();ctx.translate(sway*.6,-12);if(ice){ctx.fillStyle='#7dd3fc';ctx.strokeStyle='#0369a1';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-13,-9);ctx.lineTo(-26,-15);ctx.lineTo(-17,-2);ctx.lineTo(-25,4);ctx.lineTo(-12,6);ctx.closePath();ctx.fill();ctx.stroke()}else{ctx.fillStyle='#22c55e';ctx.beginPath();ctx.ellipse(-17,-6,8.5,4.8,-.5,0,TAU);ctx.fill()}
+        ctx.drawImage(ice?SPRITES.ice:SPRITES.pea,-22,-22,44,44);ctx.fillStyle=ice?'#38bdf8':'#22c55e';rr(ctx,9,-7.5,13+h.recoil*3,15,4);ctx.fill();ctx.strokeStyle=ice?'#0c4a6e':'#14532d';ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle=ice?'#0c4a6e':'#052e16';ctx.beginPath();ctx.ellipse(22+h.recoil*3,0,3.8,6.5,0,0,TAU);ctx.fill();
+        ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(2,-4.5,5,6,0,0,TAU);ctx.fill();ctx.fillStyle='#0f172a';ctx.beginPath();ctx.arc(3.5,-4.5,2.8,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(4.3,-6,1.1,0,TAU);ctx.fill();ctx.restore();
+      }else if(h.type==='nut'){
+        ctx.translate(0,Math.abs(sway)*.3);ctx.drawImage(SPRITES.nut,-24,-30,48,56);ctx.fillStyle='#94a3b8';ctx.strokeStyle='#334155';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,-9,19,Math.PI*1.05,Math.PI*-.05);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#ef4444';ctx.beginPath();ctx.moveTo(-4,-27);ctx.quadraticCurveTo(4,-36,11,-26);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-6.5,-2,4.6,0,TAU);ctx.arc(6.5,-2,4.6,0,TAU);ctx.fill();ctx.fillStyle='#0f172a';ctx.beginPath();ctx.arc(-5.5,-2,2.3,0,TAU);ctx.arc(7.5,-2,2.3,0,TAU);ctx.fill();
+      }else if(h.type==='sun'){
+        ctx.translate(0,-5);ctx.save();ctx.rotate(state.time*1.5);for(let k=0;k<10;k++){ctx.rotate(TAU/10);ctx.fillStyle=k%2===0?'#facc15':'#f59e0b';ctx.strokeStyle='#b45309';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(0,-19,5.5,9,0,0,TAU);ctx.fill();ctx.stroke()}ctx.restore();ctx.drawImage(SPRITES.sun,-19,-19,38,38);ctx.fillStyle='#0f172a';ctx.fillRect(-10,-4.5,8.5,5.5);ctx.fillRect(1.5,-4.5,8.5,5.5);
+      }
+      ctx.restore();if(h.hp<h.maxHp){const bw=36;ctx.fillStyle='rgba(15,23,42,.78)';ctx.fillRect(cx-bw/2,cy-38*sc,bw,5);ctx.fillStyle='#22c55e';ctx.fillRect(cx-bw/2+1,cy-38*sc+1,(bw-2)*Math.max(0,h.hp/h.maxHp),3)}
+    }
+    function drawProjectile(p){
+      ctx.save();ctx.translate(p.x,p.y);
+      if(p.kind==='sun'){ctx.fillStyle='rgba(251,191,36,.32)';ctx.beginPath();ctx.arc(0,0,15,0,TAU);ctx.fill();ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(0,0,9.5,0,TAU);ctx.fill();ctx.fillStyle='#fef9c3';ctx.beginPath();ctx.arc(-2,-2,4,0,TAU);ctx.fill()}
+      else if(p.kind==='ice'){ctx.fillStyle='rgba(56,189,248,.35)';ctx.beginPath();ctx.arc(0,0,11,0,TAU);ctx.fill();ctx.fillStyle='#0ea5e9';ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(0,0,7.5,0,TAU);ctx.fill();ctx.stroke()}
+      else{ctx.fillStyle='#22c55e';ctx.strokeStyle='#14532d';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,0,7.5,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#bbf7d0';ctx.beginPath();ctx.arc(-2.5,-2.5,2.5,0,TAU);ctx.fill()}ctx.restore();
+    }
+    function drawZombie(z){
+      const cfg=ZOMBIE_CFG[z.type],cy=laneY(z.lane),laneScale=Math.min(1,layout.cellH/92),sc=cfg.scale*laneScale,bob=Math.abs(Math.sin(z.walkPhase))*3.5,legSwing=Math.sin(z.walkPhase)*8;
+      const flyOffset=z.flying?-16+Math.sin(state.time*4+z.id)*4:0,vaultY=z.vaultAnim>0?-Math.sin(z.vaultAnim*Math.PI)*38:0,frozen=z.slowTimer>0;
+      const skin=z.hitFlash>0?'#fff':frozen?'#7dd3fc':cfg.skin;
+      let artKey='zombie_'+z.type;
+      if((z.type==='cone'&&z.hp<=cfg.hp*.4)||(z.type==='bucket'&&z.hp<=cfg.hp*.35)||
+         (z.type==='shield'&&!z.hasShield)||(z.type==='balloon'&&!z.flying)||(z.type==='pole'&&!z.hasPole))artKey='zombie_normal';
+      const art=ART[artKey];
+      if(art&&art.complete&&art.naturalWidth){
+        const sizeBoost=z.type==='boss'?1.42:z.type==='gargantuar'?1.27:1;
+        const maxW=layout.cellW*.94*sizeBoost*laneScale,maxH=layout.cellH*1.10*sizeBoost*laneScale;
+        const fit=Math.min(maxW/art.naturalWidth,maxH/art.naturalHeight),dw=art.naturalWidth*fit,dh=art.naturalHeight*fit;
+        const baseY=18*laneScale+flyOffset+vaultY+bob*.18,topY=baseY-dh;
+        ctx.save();ctx.translate(z.x,cy);
+        if(z.summonFlash>0){
+          ctx.strokeStyle=`rgba(216,180,254,${z.summonFlash*.8})`;ctx.lineWidth=3;
+          ctx.beginPath();ctx.ellipse(0,baseY-dh*.48,dw*.62+z.summonFlash*14,dh*.43+z.summonFlash*10,0,0,TAU);ctx.stroke();
+        }
+        ctx.save();ctx.rotate(Math.sin(z.walkPhase)*.018);
+        ctx.shadowColor=frozen?'rgba(56,189,248,.55)':'rgba(0,0,0,.36)';ctx.shadowBlur=frozen?12:5;ctx.shadowOffsetY=3;
+        if(z.hitFlash>0){drawTintedArt(art,dw,dh,topY,'#ffffff',.62)}
+        else if(frozen){drawTintedArt(art,dw,dh,topY,'#38bdf8',.34)}
+        else{ctx.drawImage(art,-dw/2,topY,dw,dh)}
+        ctx.restore();
+        if(frozen){
+          ctx.strokeStyle='rgba(125,211,252,.58)';ctx.lineWidth=2;
+          ctx.beginPath();ctx.ellipse(0,baseY-dh*.45,dw*.46,dh*.40,0,0,TAU);ctx.stroke();
+        }
+        const bw=z.type==='boss'?64:z.type==='gargantuar'?52:Math.max(34,dw*.72);
+        ctx.fillStyle='rgba(15,23,42,.84)';rr(ctx,-bw/2,baseY+3,bw,6,3);
+        ctx.fillStyle=z.type==='boss'?'#facc15':'#ef4444';ctx.fillRect(-bw/2+1,baseY+4,(bw-2)*Math.max(0,z.hp/z.maxHp),4);
+        if(z.target){
+          const badgeY=topY-18,hover=Math.sin(state.time*4+z.id)*2;
+          ctx.save();ctx.translate(0,badgeY+hover);
+          ctx.fillStyle='rgba(253,224,71,.28)';ctx.beginPath();ctx.arc(0,-15,21,0,TAU);ctx.fill();
+          ctx.strokeStyle='#fde047';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(0,8);ctx.stroke();
+          ctx.drawImage(SPRITES.target,-20,-35,40,40);
+          ctx.fillStyle='#fff';ctx.font='900 17px Inter,"Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='#78350f';ctx.strokeText(String(z.target.total),0,-14.5);ctx.fillText(String(z.target.total),0,-14.5);
+          ctx.fillStyle='#0f172a';ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;rr(ctx,-23,6,46,20,8);ctx.fill();ctx.stroke();
+          ctx.fillStyle='#38bdf8';ctx.font='900 13.5px Inter,sans-serif';ctx.fillText(String(z.target.given),-10,16.5);
+          ctx.fillStyle='#cbd5e1';ctx.font='900 10px Inter,sans-serif';ctx.fillText('+',1,16.5);
+          ctx.fillStyle='#fde047';ctx.font='900 13.5px Inter,sans-serif';ctx.fillText('?',11.5,16.5);
+          if(state.showDots){
+            const total=z.target.total,given=z.target.given,gap=7,start=-((total-1)*gap)/2;
+            ctx.fillStyle='rgba(15,23,42,.88)';rr(ctx,start-6,-40,(total-1)*gap+12,10,5);ctx.fill();
+            for(let d=0;d<total;d++){ctx.fillStyle=d<given?'#38bdf8':'#fde047';ctx.beginPath();ctx.arc(start+d*gap,-35,2.5,0,TAU);ctx.fill()}
+          }
+          ctx.restore();
+        }
+        ctx.restore();return;
+      }
+      ctx.save();ctx.translate(z.x,cy);
+      ctx.fillStyle='rgba(0,0,0,.24)';ctx.beginPath();ctx.ellipse(0,22*sc,(z.flying?14:19)*sc,6*sc,0,0,TAU);ctx.fill();
+      ctx.save();ctx.scale(sc,sc);ctx.translate(0,-bob+flyOffset+vaultY);
+      if(z.summonFlash>0){ctx.strokeStyle=`rgba(216,180,254,${z.summonFlash*.8})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-6,30+z.summonFlash*20,0,TAU);ctx.stroke()}
+      // 气球、Boss披风先画在身体后方
+      if(z.flying){ctx.strokeStyle='#fef08a';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(0,-52);ctx.stroke();ctx.fillStyle='#ef4444';ctx.strokeStyle='#991b1b';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-64,15,18,0,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.ellipse(-5,-70,4,6,-.3,0,TAU);ctx.fill()}
+      if(z.type==='boss'){ctx.fillStyle='#7e22ce';ctx.strokeStyle='#3b0764';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(4,-10);ctx.lineTo(28,23);ctx.lineTo(-8,23);ctx.closePath();ctx.fill();ctx.stroke()}
+      // 双腿与鞋子
+      ctx.strokeStyle='#1e293b';ctx.lineWidth=5.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-4,10);ctx.lineTo(-4-legSwing*.7,22);ctx.stroke();ctx.beginPath();ctx.moveTo(5,10);ctx.lineTo(5+legSwing*.7,22);ctx.stroke();
+      if(cfg.armor==='skate'){ctx.fillStyle='#ec4899';ctx.fillRect(-10-legSwing*.7,19,12,5);ctx.fillRect(-1+legSwing*.7,19,12,5);ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(-7-legSwing*.7,25,2.4,0,TAU);ctx.arc(8+legSwing*.7,25,2.4,0,TAU);ctx.fill()}
+      // 躯干与肩甲
+      if(z.hitFlash>0){ctx.fillStyle='#fff';ctx.strokeStyle='#1e293b';ctx.lineWidth=2;rr(ctx,-12,-8,24,21,6);ctx.fill();ctx.stroke()}else ctx.drawImage(SPRITES.torsos[cfg.coat],-16,-14,32,29);
+      if(cfg.armor==='football'){ctx.fillStyle='#ef4444';ctx.beginPath();ctx.ellipse(-11,-5,7,5,-.2,0,TAU);ctx.ellipse(11,-5,7,5,.2,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='900 10px Inter,sans-serif';ctx.textAlign='center';ctx.fillText('10',0,5)}
+      else{ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.moveTo(-4,-8);ctx.lineTo(4,-8);ctx.lineTo(0,2);ctx.closePath();ctx.fill();ctx.fillStyle=cfg.tie;ctx.beginPath();ctx.moveTo(-2,-4);ctx.lineTo(2,-4);ctx.lineTo(3.5,9);ctx.lineTo(0,12);ctx.lineTo(-3,9);ctx.closePath();ctx.fill()}
+      if(cfg.armor==='gargantuar'||cfg.armor==='boss'){ctx.save();ctx.strokeStyle='#f59e0b';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(8,2);ctx.lineTo(22,-26);ctx.stroke();ctx.fillStyle=cfg.armor==='boss'?'#facc15':'#ec4899';ctx.strokeStyle=cfg.armor==='boss'?'#a16207':'#831843';ctx.lineWidth=2;rr(ctx,12,-38,22,14,5);ctx.fill();ctx.stroke();ctx.restore()}
+      // 手臂左右分层，保持僵尸朝左行进的姿态
+      ctx.strokeStyle=skin;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,-2);ctx.lineTo(-22,-4+Math.sin(z.walkPhase)*3);ctx.stroke();ctx.beginPath();ctx.moveTo(8,-1);ctx.lineTo(19,5-Math.sin(z.walkPhase)*3);ctx.stroke();
+      if(z.hasPole){ctx.strokeStyle='#fef08a';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-28,12);ctx.lineTo(14,-14);ctx.stroke();ctx.strokeStyle='rgba(120,53,15,.65)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-19,6);ctx.lineTo(-13,2);ctx.stroke()}
+      // 头部渐变皮肤精灵；冰冻与受击用轻量色罩叠加
+      ctx.drawImage(SPRITES.zombieSkins[cfg.skin],-18,-35,36,34);if(frozen||z.hitFlash>0){ctx.fillStyle=z.hitFlash>0?'rgba(255,255,255,.76)':'rgba(56,189,248,.42)';ctx.beginPath();ctx.ellipse(-1,-19,15,14,-.08,0,TAU);ctx.fill()}
+      // 滑稽眼睛、嘴与门牙
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-7.5,-21,5.4,0,TAU);ctx.arc(4,-21,4.2,0,TAU);ctx.fill();ctx.strokeStyle='#1e293b';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#0f172a';ctx.beginPath();ctx.arc(-9,-21,2.1,0,TAU);ctx.arc(3,-21,1.8,0,TAU);ctx.fill();ctx.fillStyle='#7f1d1d';ctx.beginPath();ctx.ellipse(-3,-11.5,5.5,3.2,0,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-5,-14,3,3);
+      // 路障、铁桶、橄榄球盔与僵王皇冠
+      if(cfg.armor==='cone'&&z.hp>cfg.hp*.4){ctx.fillStyle='#f97316';ctx.strokeStyle='#9a3412';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-13,-29);ctx.lineTo(10,-29);ctx.lineTo(-1,-50);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(-6,-39,10,3.5)}
+      else if(cfg.armor==='bucket'&&z.hp>cfg.hp*.35){ctx.fillStyle='#cbd5e1';ctx.strokeStyle='#334155';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-14,-25);ctx.lineTo(12,-25);ctx.lineTo(9,-45);ctx.lineTo(-11,-45);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(-8,-41,3.5,12)}
+      else if(cfg.armor==='football'){ctx.fillStyle='#dc2626';ctx.strokeStyle='#7f1d1d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-1,-22,16,Math.PI*.9,Math.PI*2.1);ctx.fill();ctx.stroke();ctx.strokeStyle='#e2e8f0';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(-16,-16);ctx.lineTo(-7,-14);ctx.moveTo(-15,-12);ctx.lineTo(-7,-10);ctx.stroke()}
+      else if(cfg.armor==='boss'){ctx.fillStyle='#facc15';ctx.strokeStyle='#a16207';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,-30);ctx.lineTo(-14,-44);ctx.lineTo(-5,-36);ctx.lineTo(0,-47);ctx.lineTo(6,-36);ctx.lineTo(14,-44);ctx.lineTo(12,-30);ctx.closePath();ctx.fill();ctx.stroke()}
+      // 铁门盾牌置于迎敌侧；撑杆与气球均有独立状态控制
+      if(z.hasShield){ctx.fillStyle='rgba(148,163,184,.94)';ctx.strokeStyle='#334155';ctx.lineWidth=2.5;rr(ctx,-25,-18,14,35,3);ctx.fill();ctx.stroke();ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1.2;for(let sy=-12;sy<=10;sy+=6){ctx.beginPath();ctx.moveTo(-23,sy);ctx.lineTo(-14,sy);ctx.stroke()}}
+      ctx.restore();
+      // 血条始终在缩放身体之外绘制，数值清晰
+      const bw=z.type==='boss'?58:z.type==='gargantuar'?48:36;ctx.fillStyle='rgba(15,23,42,.82)';rr(ctx,-bw/2,24*sc,bw,6,3);ctx.fill();ctx.fillStyle=z.type==='boss'?'#facc15':'#ef4444';ctx.fillRect(-bw/2+1,24*sc+1,(bw-2)*Math.max(0,z.hp/z.maxHp),4);
+      // 悬挂数字徽章：粗描边、深底标签与点数提示保证可读
+      if(z.target){const badgeY=(z.flying?-84:-54)*sc,hover=Math.sin(state.time*4+z.id)*2;ctx.save();ctx.translate(0,badgeY+hover);
+        ctx.fillStyle='rgba(253,224,71,.3)';ctx.beginPath();ctx.arc(0,-15,21,0,TAU);ctx.fill();ctx.strokeStyle='#fde047';ctx.lineWidth=2.8;ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(0,9);ctx.stroke();
+        ctx.drawImage(SPRITES.target,-20,-35,40,40);ctx.fillStyle='#fff';ctx.font='900 17px Inter,"Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='#78350f';ctx.strokeText(String(z.target.total),0,-14.5);ctx.fillText(String(z.target.total),0,-14.5);
+        ctx.fillStyle='#0f172a';ctx.strokeStyle='#38bdf8';ctx.lineWidth=2;rr(ctx,-23,6,46,20,8);ctx.fill();ctx.stroke();ctx.fillStyle='#38bdf8';ctx.font='900 13.5px Inter,sans-serif';ctx.fillText(String(z.target.given),-10,16.5);ctx.fillStyle='#cbd5e1';ctx.font='900 10px Inter,sans-serif';ctx.fillText('+',1,16.5);ctx.fillStyle='#fde047';ctx.font='900 13.5px Inter,sans-serif';ctx.fillText('?',11.5,16.5);
+        if(state.showDots){const total=z.target.total,given=z.target.given,gap=7,start=-((total-1)*gap)/2;ctx.fillStyle='rgba(15,23,42,.88)';rr(ctx,start-6,-40,(total-1)*gap+12,10,5);ctx.fill();for(let d=0;d<total;d++){ctx.fillStyle=d<given?'#38bdf8':'#fde047';ctx.beginPath();ctx.arc(start+d*gap,-35,2.5,0,TAU);ctx.fill()}}
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    function drawMagicArrow(a){
+      ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.angle);ctx.strokeStyle=a.color;ctx.lineWidth=7;ctx.globalAlpha=.35;ctx.beginPath();ctx.moveTo(-22,0);ctx.lineTo(14,0);ctx.stroke();ctx.globalAlpha=1;
+      ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(12,0);ctx.stroke();ctx.fillStyle='#fef08a';ctx.strokeStyle=a.color;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(8,-7);ctx.lineTo(11,0);ctx.lineTo(8,7);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle=a.color;ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-27,-6);ctx.lineTo(-14,-1);ctx.moveTo(-20,0);ctx.lineTo(-27,6);ctx.lineTo(-14,1);ctx.fill();ctx.rotate(-a.angle);ctx.fillStyle=a.color;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-14,11,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='900 13px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(a.num),0,-13.5);ctx.restore();
+    }
+    function draw(){
+      const {w,h,gridX,gridY,cellW,cellH,lanes,cols}=layout;ctx.save();
+      if(state.screenShake>0)ctx.translate((Math.random()-.5)*state.screenShake,(Math.random()-.5)*state.screenShake);
+      if(bgCanvas.width)ctx.drawImage(bgCanvas,0,0,w,h);
+      const theme=LEVELS[state.levelIdx].theme;drawCloud(w*.22+Math.sin(state.time*.25)*16,28,19,theme==='night'?'rgba(148,163,184,.28)':'rgba(255,255,255,.82)');drawCloud(w*.62+Math.cos(state.time*.2)*18,26,22,theme==='night'?'rgba(148,163,184,.28)':'rgba(255,255,255,.82)');
+      // 可种植格高亮是动态层，不污染静态草坪缓存
+      let selectedHero=false;if(state.selectedSeedUid!==null){const card=state.seedHand.find(c=>c.uid===state.selectedSeedUid);selectedHero=!!(card&&HERO_CARDS[card.cardId].kind==='hero')}
+      if(selectedHero){const pulse=.45+.4*Math.sin(state.time*7);ctx.strokeStyle=`rgba(253,224,71,${pulse})`;ctx.lineWidth=3;ctx.setLineDash([7,5]);for(let r=0;r<lanes;r++)for(let c=0;c<cols;c++){let occupied=false;for(const hero of state.heroes)if(hero.lane===r&&hero.col===c){occupied=true;break}if(!occupied)ctx.strokeRect(gridX+c*cellW+4,gridY+r*cellH+4,cellW-8,cellH-8)}ctx.setLineDash([])}
+      for(const m of state.mowers)if(!m.spent)drawLawnmower(m.x,laneY(m.lane)+6,m.active);
+      for(const hero of state.heroes)drawHero(hero);for(const p of state.projectiles)drawProjectile(p);
+      // 原地排序，避免每帧展开 [...zombies] 产生额外数组
+      renderZombies.length=0;for(const z of state.zombies)renderZombies.push(z);renderZombies.sort((a,b)=>a.lane-b.lane||a.x-b.x);for(const z of renderZombies)drawZombie(z);
+      for(const b of state.bubbleExits){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,b.life/1.1));ctx.fillStyle='rgba(186,230,253,.5)';ctx.strokeStyle='#38bdf8';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(b.x,b.y,25,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle=b.skin;ctx.beginPath();ctx.arc(b.x,b.y+2,11,0,TAU);ctx.fill();ctx.restore()}
+      for(const a of state.arrows)drawMagicArrow(a);
+      for(const p of state.particles){ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,TAU);ctx.fill()}ctx.globalAlpha=1;
+      for(const f of state.floatTexts){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,f.life/.45));ctx.translate(f.x,f.y);ctx.scale(f.scale,f.scale);ctx.textAlign='center';ctx.font='900 19px Inter,"Microsoft YaHei",sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#0f172a';ctx.strokeText(f.text,0,0);ctx.fillStyle=f.color;ctx.fillText(f.text,0,0);if(f.subtext){ctx.font='800 12px Inter,"Microsoft YaHei",sans-serif';ctx.strokeText(f.subtext,0,17);ctx.fillStyle='#fff';ctx.fillText(f.subtext,0,17)}ctx.restore()}
+      ctx.restore();
+    }
+
+    // ============================================================
+    // 8. 输入事件：统一委托，避免动态卡片重复绑定监听器
+    // ============================================================
+    function handleBowPointer(e){const btn=e.target.closest('button[data-bow]');if(!btn)return;e.preventDefault();fireBowArrow(Number(btn.dataset.bow))}
+    function handleSeedClick(e){
+      const btn=e.target.closest('button[data-seed-uid]');if(!btn||state.status!=='playing')return;ensureAudio();const uid=Number(btn.dataset.seedUid),item=state.seedHand.find(c=>c.uid===uid);if(!item)return;
+      if(HERO_CARDS[item.cardId].kind==='item')triggerCherryBomb(uid);
+      else{state.selectedSeedUid=state.selectedSeedUid===uid?null:uid;SFX.plant();renderSeedBank()}
+    }
+    function handleCanvasPointer(e){
+      if(state.status!=='playing'||e.isPrimary===false)return;e.preventDefault();ensureAudio();const rect=canvas.getBoundingClientRect(),px=e.clientX-rect.left,py=e.clientY-rect.top;
+      const col=Math.floor((px-layout.gridX)/layout.cellW),lane=Math.floor((py-layout.gridY)/layout.cellH);if(col<0||col>=layout.cols||lane<0||lane>=layout.lanes)return;
+      if(state.heroes.some(h=>h.lane===lane&&h.col===col))return;
+      let card=state.seedHand.find(c=>c.uid===state.selectedSeedUid&&HERO_CARDS[c.cardId].kind==='hero');if(!card)card=state.seedHand.find(c=>HERO_CARDS[c.cardId].kind==='hero');if(!card){showToast('先射中僵尸领取英雄卡，再点击草坪部署！',1700);return}
+      placeHeroAt(card.cardId,lane,col);state.seedHand=state.seedHand.filter(c=>c.uid!==card.uid);const next=state.seedHand.find(c=>HERO_CARDS[c.cardId].kind==='hero');state.selectedSeedUid=next?next.uid:null;renderSeedBank();
+    }
+    function pauseGame(){if(state.status!=='playing')return;state.status='paused';clearUiTimers(true);pauseOverlay.classList.remove('hidden');pauseBtn.textContent='▶️'}
+    function resumeGame(){if(state.status!=='paused')return;state.status='playing';pauseOverlay.classList.add('hidden');pauseBtn.textContent='⏸️';lastTs=0}
+
+    bowRack.addEventListener('pointerdown',handleBowPointer,{passive:false});seedBank.addEventListener('click',handleSeedClick);canvas.addEventListener('pointerdown',handleCanvasPointer,{passive:false});
+    window.addEventListener('keydown',e=>{
+      if(state.status!=='playing'||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+      if(e.key>='1'&&e.key<='9'){e.preventDefault();fireBowArrow(Number(e.key))}else if(e.key==='Escape'){pauseGame()}
+    });
+    startGameBtn.addEventListener('click',()=>{ensureAudio();SFX.arrowHit(3);initLevel(state.levelIdx,true)});
+    lvlBtns.forEach((btn,idx)=>btn.addEventListener('click',()=>{ensureAudio();SFX.plant();initLevel(idx,true)}));
+    speedBtn.addEventListener('click',()=>{state.speedMult=state.speedMult===1?1.5:1;speedBtn.textContent=state.speedMult===1.5?'🚀1.5x':'🚀1.0x';speedBtn.className=state.speedMult===1.5?'btn-pop px-2 py-1 rounded-lg bg-orange-500 hover:bg-orange-400 border border-yellow-200 text-[11px] font-black whitespace-nowrap':'btn-pop px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 border border-rose-300 text-[11px] font-black whitespace-nowrap';showToast(state.speedMult===1.5?'🚀 已开启1.5倍极速模式！':'已恢复1.0倍标准速度')});
+    autoDeployBtn.addEventListener('click',()=>{state.autoDeploy=!state.autoDeploy;autoDeployBtn.textContent=state.autoDeploy?'⚡自动:开':'✋手动:开';autoDeployBtn.className=state.autoDeploy?'btn-pop px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 border border-emerald-300 text-[11px] font-black whitespace-nowrap':'btn-pop px-2 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 border border-amber-300 text-[11px] font-black whitespace-nowrap';renderSeedBank();showToast(state.autoDeploy?'已开启自动部署英雄':'已切换手动部署：点击英雄卡，再点草坪')});
+    dotsAssistBtn.addEventListener('click',()=>{state.showDots=!state.showDots;dotsAssistBtn.textContent=state.showDots?'💡点数:开':'💡点数:关';dotsAssistBtn.className=state.showDots?'btn-pop px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 border border-sky-300 text-[11px] font-black whitespace-nowrap':'btn-pop px-2 py-1 rounded-lg bg-slate-600 hover:bg-slate-500 border border-slate-400 text-[11px] font-black whitespace-nowrap'});
+    soundToggleBtn.addEventListener('click',()=>{soundEnabled=!soundEnabled;soundToggleBtn.textContent=soundEnabled?'🔊':'🔇';if(!soundEnabled){cancelVoice();if(audioCtx&&audioCtx.state==='running')audioCtx.suspend().catch(()=>{})}else ensureAudio()});
+    pauseBtn.addEventListener('click',()=>{if(state.status==='playing')pauseGame();else if(state.status==='paused')resumeGame()});resumeBtn.addEventListener('click',resumeGame);
+    pauseRestartBtn.addEventListener('click',()=>initLevel(state.levelIdx,true));restartTopBtn.addEventListener('click',()=>initLevel(state.levelIdx,true));
+    endReplayBtn.addEventListener('click',()=>initLevel(state.levelIdx,true));endNextBtn.addEventListener('click',()=>initLevel((state.levelIdx+1)%LEVELS.length,true));
+    window.addEventListener('resize',()=>{computeLayout(true);draw()},{passive:true});window.addEventListener('orientationchange',()=>{computeLayout(true);draw()},{passive:true});
+    document.addEventListener('visibilitychange',()=>{lastTs=0});
+
+    // ============================================================
+    // 9. 主循环：固定单 RAF、delta clamp、暂停不推进 update
+    // ============================================================
+    function loop(ts){if(!lastTs)lastTs=ts;const rawDt=clamp((ts-lastTs)/1000,0,.05);lastTs=ts;update(rawDt);draw();rafId=requestAnimationFrame(loop)}
+    
+    // iPad 竖屏检测与自动暂停/恢复 + PWA Service Worker 注册
+    const rotateOverlay=$('rotateOverlay'),dismissRotateBtn=$('dismissRotateBtn');
+    let portraitBypassed=false,pausedByRotate=false;
+    function checkOrientation(){
+      const isPortrait=window.innerHeight>window.innerWidth*1.02;
+      if(isPortrait&&!portraitBypassed){
+        rotateOverlay.classList.remove('hidden');
+        if(state.status==='playing'){pausedByRotate=true;pauseGame()}
+      }else{
+        rotateOverlay.classList.add('hidden');
+        if(!isPortrait)portraitBypassed=false;
+        if(pausedByRotate&&state.status==='paused'){pausedByRotate=false;resumeGame()}
+      }
+    }
+    dismissRotateBtn.addEventListener('click',()=>{portraitBypassed=true;rotateOverlay.classList.add('hidden');if(pausedByRotate&&state.status==='paused'){pausedByRotate=false;resumeGame()}});
+    window.addEventListener('resize',checkOrientation,{passive:true});
+    window.addEventListener('orientationchange',()=>setTimeout(checkOrientation,120),{passive:true});
+    if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+      window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});
+    }
+    checkOrientation();
+    buildSprites();buildBowRack();initLevel(0,false);if(rafId)cancelAnimationFrame(rafId);rafId=requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

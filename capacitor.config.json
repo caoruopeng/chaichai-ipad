@@ -1,0 +1,11 @@
+{
+  "appId": "com.chaichai.garden",
+  "appName": "拆拆小英雄",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "scrollEnabled": false,
+    "backgroundColor": "#14532d"
+  }
+}
