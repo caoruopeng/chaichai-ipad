@@ -401,3 +401,40 @@ header, footer { flex-shrink: 0; }
   .btn-pop, .bow-btn { transition: none; }
   .wave-banner-anim, .animate-float, .animate-pulse-gold, .animate-tilt { animation: none; }
 }
+
+/* ---------- 防乱按冷却与设置弹窗样式 ---------- */
+.bow-btn.locked {
+  filter: grayscale(.85) brightness(.65);
+  opacity: .68;
+  cursor: not-allowed;
+  transform: none !important;
+}
+.grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.speed-opt-btn {
+  padding: 0.65rem 0.5rem;
+  border-radius: 0.9rem;
+  font-weight: 900;
+  font-size: 0.95rem;
+  border: 2px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #334155;
+}
+.speed-opt-btn.active {
+  border-color: #ea580c;
+  background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 0 #9a3412;
+}
+.setting-row-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.9rem;
+  border: 2px solid #fde68a;
+  background: #ffffff;
+  color: #1e293b;
+  font-weight: 800;
+  font-size: 0.9rem;
+}

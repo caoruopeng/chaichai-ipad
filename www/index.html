@@ -19,10 +19,10 @@
   <header class="wood-top flex items-center justify-between gap-2 px-2 sm:px-3 py-1.5 shrink-0 z-20">
     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
       <div id="levelTabsWrap" class="flex items-center gap-1 shrink-0 bg-black/30 p-1 rounded-xl border border-amber-500/30">
-        <button id="lvlBtn0" type="button" title="第1关：凑十特训（10的分解）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black bg-emerald-500 text-white shadow whitespace-nowrap">1关·10</button>
-        <button id="lvlBtn1" type="button" title="第2关：九十双响（9~10分解）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap">2关·9~10</button>
-        <button id="lvlBtn2" type="button" title="第3关：狂潮突袭（8~10分解）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap">3关·8~10</button>
-        <button id="lvlBtn3" type="button" title="第4关：百变魔阵（6~10混合）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap">4关·6~10</button>
+        <button id="lvlBtn0" type="button" title="第1关：5的分成（轻松起步）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black bg-emerald-500 text-white shadow whitespace-nowrap">1关·5分成</button>
+        <button id="lvlBtn1" type="button" title="第2关：8的分成（稳步进阶）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap">2关·8分成</button>
+        <button id="lvlBtn2" type="button" title="第3关：10的分成（花园狂潮）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap">3关·10分成</button>
+        <button id="lvlBtn3" type="button" title="第4关：6~9混合魔阵" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap">4关·6~9混</button>
         <button id="lvlBtn4" type="button" title="第5关：暗夜风暴（5~10全能）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap">5关·风暴</button>
         <button id="lvlBtn5" type="button" title="第6关：僵王终极战（50只狂潮）" class="lvl-tab btn-pop px-2 py-1 rounded-lg text-xs font-black text-amber-100 hover:bg-white/10 whitespace-nowrap">6关·僵王</button>
       </div>
@@ -36,9 +36,10 @@
         <span id="progressText" class="text-[11px] font-black text-amber-100 whitespace-nowrap">0/18</span>
       </div>
       <div id="heartsDisplay" class="hidden lg:flex items-center gap-0.5 text-sm">❤️❤️❤️</div>
-      <button id="speedBtn" type="button" title="切换游戏速度" class="btn-pop px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 border border-rose-300 text-[11px] font-black whitespace-nowrap">🚀1.0x</button>
+      <button id="speedBtn" type="button" title="切换游戏速度（1x / 2x / 3x）" class="btn-pop px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 border border-rose-300 text-[11px] font-black whitespace-nowrap">🚀1.0x</button>
       <button id="autoDeployBtn" type="button" title="射中后自动派英雄上阵" class="btn-pop px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 border border-emerald-300 text-[11px] font-black whitespace-nowrap">⚡自动:开</button>
       <button id="dotsAssistBtn" type="button" title="显示点数提示帮助数数" class="btn-pop px-2 py-1 rounded-lg bg-slate-600 hover:bg-slate-500 border border-slate-400 text-[11px] font-black whitespace-nowrap">💡点数:关</button>
+      <button id="settingsBtn" type="button" title="游戏设置" aria-label="游戏设置" class="btn-pop px-2 py-1 rounded-lg bg-amber-900/70 hover:bg-amber-800 border border-amber-400/50 text-[11px] font-black whitespace-nowrap">⚙️设置</button>
       <button id="soundToggleBtn" type="button" title="开关音效与语音" aria-label="开关音效与语音" class="btn-pop w-8 h-8 rounded-lg bg-amber-900/70 hover:bg-amber-800 border border-amber-400/50 flex items-center justify-center text-sm">🔊</button>
       <button id="pauseBtn" type="button" title="暂停" aria-label="暂停" class="btn-pop w-8 h-8 rounded-lg bg-amber-900/70 hover:bg-amber-800 border border-amber-400/50 flex items-center justify-center text-sm">⏸️</button>
       <button id="restartTopBtn" type="button" title="重玩本关" aria-label="重玩本关" class="btn-pop w-8 h-8 rounded-lg bg-amber-900/70 hover:bg-amber-800 border border-amber-400/50 flex items-center justify-center text-sm">🔄</button>
@@ -48,30 +49,52 @@
   <!-- 主战场 Canvas -->
   <main id="stageWrap" class="relative flex-1 w-full overflow-hidden bg-sky-300">
     <canvas id="gameCanvas" aria-label="花园僵尸战场"></canvas>
-    <div id="toastBanner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-slate-900/85 border-2 border-amber-300 text-amber-100 text-xs sm:text-sm font-black shadow-lg transition-all duration-200 opacity-0 -translate-y-2 z-10 whitespace-nowrap">第1关从10的分解开始！看准挂数，秒射神箭！</div>
+    <div id="toastBanner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-slate-900/85 border-2 border-amber-300 text-amber-100 text-xs sm:text-sm font-black shadow-lg transition-all duration-200 opacity-0 -translate-y-2 z-10 whitespace-nowrap">第1关从5的分成开始！看准挂数，稳稳射中！</div>
     <div id="waveAlertBanner" class="hidden pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 px-6 py-3 rounded-2xl bg-gradient-to-r from-red-700/95 via-rose-600/95 to-red-700/95 border-4 border-yellow-300 shadow-2xl text-center">
       <div id="waveAlertTitle" class="text-xl sm:text-3xl font-black text-yellow-200 tracking-wider drop-shadow">⚠️ 一大波僵尸正在接近！</div>
       <div id="waveAlertSub" class="text-xs sm:text-sm font-extrabold text-white mt-0.5">准备快速连射1~9魔法神箭！</div>
     </div>
     <div id="startOverlay" class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-30">
       <div class="bg-gradient-to-b from-amber-50 to-orange-50 text-slate-800 rounded-3xl border-4 border-amber-400 shadow-2xl max-w-2xl w-full p-5 sm:p-6 text-center">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-xs font-black mb-2">🔥 6大关卡 · 10种特色僵尸 · 10的分解起手狂潮版</div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-xs font-black mb-2">🔥 6大关卡 · 5的分成起步 · 前易后难渐进版</div>
         <h1 class="text-2xl sm:text-3xl font-black text-emerald-800 tracking-tight">拆拆小英雄：花园保卫战</h1>
-        <p class="text-sm font-bold text-amber-700 mt-1">第1关直接从「10的分解」开始，迎战多波次僵尸大军！</p>
+        <p class="text-sm font-bold text-amber-700 mt-1">第1关从「5的分成」轻松起步，前排坚果守护，逐步挑战8与10的分成！</p>
         <div class="my-4 bg-white rounded-2xl border-2 border-amber-200 p-3.5 shadow-inner flex flex-wrap items-center justify-center gap-3 sm:gap-5">
-          <div class="flex flex-col items-center"><div class="w-12 h-12 rounded-full bg-gradient-to-b from-amber-300 to-orange-500 border-2 border-white shadow-md flex items-center justify-center text-2xl font-black text-white">10</div><div class="w-1 h-2.5 bg-amber-400"></div><div class="px-3 py-1 rounded-xl bg-slate-900 border-2 border-sky-400 text-sky-300 text-sm font-black">2 + <span class="text-yellow-300">?</span></div></div>
+          <div class="flex flex-col items-center"><div class="w-12 h-12 rounded-full bg-gradient-to-b from-amber-300 to-orange-500 border-2 border-white shadow-md flex items-center justify-center text-2xl font-black text-white">5</div><div class="w-1 h-2.5 bg-amber-400"></div><div class="px-3 py-1 rounded-xl bg-slate-900 border-2 border-sky-400 text-sky-300 text-sm font-black">2 + <span class="text-yellow-300">?</span></div></div>
           <div class="text-2xl font-black text-amber-500">➔</div>
-          <div class="flex flex-col items-center"><div class="px-4 py-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 border-b-4 border-emerald-800 text-white shadow-md"><div class="text-xs font-bold text-emerald-100">秒点8号弓箭</div><div class="text-2xl font-black leading-none mt-0.5">🏹 8</div></div></div>
+          <div class="flex flex-col items-center"><div class="px-4 py-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 border-b-4 border-emerald-800 text-white shadow-md"><div class="text-xs font-bold text-emerald-100">点3号弓箭</div><div class="text-2xl font-black leading-none mt-0.5">🏹 3</div></div></div>
           <div class="text-2xl font-black text-amber-500">➔</div>
-          <div class="text-left text-xs font-extrabold text-slate-700 space-y-1"><div>🛡️ 击破铁门盾牌、气球飞天、撑杆跳僵尸</div><div>🏈 拦截橄榄球冲锋、巨人推车与糖果僵王</div><div>🌱 连射召唤豌豆、寒冰、坚果骑士、太阳炮</div></div>
+          <div class="text-left text-xs font-extrabold text-slate-700 space-y-1"><div>🥜 前排坚果骑士稳稳挡住僵尸</div><div>🎯 算对再射不乱按，连击召唤更强英雄</div><div>⚙️ 设置支持 1倍 / 2倍 / 3倍 游戏速度</div></div>
         </div>
-        <button id="startGameBtn" type="button" class="btn-pop animate-pulse-gold w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 hover:brightness-105 text-white text-xl font-black shadow-xl border-b-4 border-emerald-800">🏹 开启第1关（10的分解狂潮）</button>
+        <button id="startGameBtn" type="button" class="btn-pop animate-pulse-gold w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 hover:brightness-105 text-white text-xl font-black shadow-xl border-b-4 border-emerald-800">🏹 开启第1关（5的分成轻松起步）</button>
       </div>
     </div>
     <div id="pauseOverlay" class="hidden absolute inset-0 bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4 z-30">
       <div class="bg-amber-50 text-slate-800 rounded-3xl border-4 border-amber-400 shadow-2xl max-w-sm w-full p-6 text-center">
         <div class="text-5xl mb-2">☕</div><h2 class="text-2xl font-black text-emerald-800">游戏已暂停</h2><p class="text-sm font-bold text-slate-500 mt-1 mb-5">植物英雄和僵尸大军正在原地休息</p>
-        <div class="flex flex-col gap-2.5"><button id="resumeBtn" type="button" class="btn-pop w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg border-b-4 border-emerald-700">▶ 继续战斗</button><button id="pauseRestartBtn" type="button" class="btn-pop w-full py-2.5 rounded-2xl bg-amber-200 hover:bg-amber-300 text-amber-900 font-black text-base border-2 border-amber-400">🔄 重新开始本关</button></div>
+        <div class="flex flex-col gap-2.5"><button id="resumeBtn" type="button" class="btn-pop w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg border-b-4 border-emerald-700">▶ 继续战斗</button><button id="pauseSettingsBtn" type="button" class="btn-pop w-full py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-black text-base border-2 border-sky-300">⚙️ 游戏设置（倍速 / 辅助）</button><button id="pauseRestartBtn" type="button" class="btn-pop w-full py-2.5 rounded-2xl bg-amber-200 hover:bg-amber-300 text-amber-900 font-black text-base border-2 border-amber-400">🔄 重新开始本关</button></div>
+      </div>
+    </div>
+    <div id="settingsOverlay" class="hidden absolute inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+      <div class="bg-amber-50 text-slate-800 rounded-3xl border-4 border-amber-400 shadow-2xl max-w-md w-full p-5 sm:p-6 text-center">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xl sm:text-2xl font-black text-emerald-800">⚙️ 游戏设置</h2>
+          <button id="closeSettingsBtn" type="button" class="btn-pop px-3 py-1 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-900 text-sm font-black border-2 border-amber-400">完成</button>
+        </div>
+        <div class="bg-white rounded-2xl border-2 border-amber-200 p-3.5 mb-3 text-left">
+          <div class="text-sm font-black text-amber-800 mb-2">🚀 游戏速度</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-speed-opt="1" class="speed-opt-btn btn-pop active">1倍 (1.0x)</button>
+            <button type="button" data-speed-opt="2" class="speed-opt-btn btn-pop">2倍 (2.0x)</button>
+            <button type="button" data-speed-opt="3" class="speed-opt-btn btn-pop">3倍 (3.0x)</button>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 mb-3">
+          <button id="settingAutoBtn" type="button" class="setting-row-btn btn-pop"><span>⚡ 射中后自动部署英雄</span><span id="settingAutoState" class="text-emerald-600">开启</span></button>
+          <button id="settingDotsBtn" type="button" class="setting-row-btn btn-pop"><span>💡 显示点数提示（辅助数数）</span><span id="settingDotsState" class="text-slate-500">关闭</span></button>
+          <button id="settingSoundBtn" type="button" class="setting-row-btn btn-pop"><span>🔊 音效与语音播报</span><span id="settingSoundState" class="text-emerald-600">开启</span></button>
+        </div>
+        <div class="text-xs font-bold text-slate-500">提示：连续乱按 1~9 会触发短暂瞄准冷却，算准数字再射箭哦！</div>
       </div>
     </div>
     <div id="endOverlay" class="hidden absolute inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-30">
@@ -84,7 +107,10 @@
   </main>
 
   <!-- 底部1~9魔法弓箭栏 -->
-  <footer class="wood-bar px-2 sm:px-4 py-2 shrink-0 z-20"><div id="bowRack" class="max-w-5xl mx-auto grid grid-cols-9 gap-1.5 sm:gap-2.5"><!-- JS生成9个弓箭按钮 --></div></footer>
+  <footer class="wood-bar px-2 sm:px-4 py-2 shrink-0 z-20 relative">
+    <div id="bowLockBanner" class="hidden text-center text-xs font-black text-yellow-200 bg-rose-700/90 border border-yellow-300 rounded-full px-3 py-1 mb-1.5 max-w-xs mx-auto shadow">⏳ 别乱按哦！瞄准冷却中…</div>
+    <div id="bowRack" class="max-w-5xl mx-auto grid grid-cols-9 gap-1.5 sm:gap-2.5"><!-- JS生成9个弓箭按钮 --></div>
+  </footer>
   <!-- iPad 竖屏横置提示遮罩 -->
   <div id="rotateOverlay" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-6 z-50">
     <div class="bg-gradient-to-b from-amber-50 to-orange-50 text-slate-800 rounded-3xl border-4 border-amber-400 shadow-2xl max-w-sm w-full p-6 text-center">
@@ -125,44 +151,49 @@
       boss:{id:'boss',name:'糖果僵王Boss',hp:720,speed:13,scale:1.42,coat:'#581c87',tie:'#f59e0b',skin:'#84cc16',armor:'boss'}
     };
     function rewardForHit(total,hitIndex){
+      if(state.levelIdx<=1){
+        const earlyCycle=['nut','pea','nut','ice','nut','pea'];
+        return earlyCycle[hitIndex%earlyCycle.length];
+      }
+      if(state.levelIdx===2){
+        const midCycle=['nut','pea','ice','nut','sun','cherry'];
+        return midCycle[hitIndex%midCycle.length];
+      }
       if(total===10){const cycle=['pea','nut','ice','sun','pea','cherry'];return cycle[hitIndex%cycle.length]}
       if(total<=6)return hitIndex%2===0?'pea':'nut';
       if(total<=8)return hitIndex%2===0?'ice':'nut';
       return hitIndex%3===0?'cherry':'sun';
     }
     const LEVELS=[
-      {id:0,name:'第1关：凑十特训（纯10分解）',theme:'day',lanes:3,cols:6,totals:[10],waves:[
-        {title:'第 1 波：先头部队',isHorde:false,interval:3.6,list:['normal','normal','cone','normal','skate']},
-        {title:'⚠️ 一大波僵尸正在接近！',isHorde:true,interval:2.3,list:['normal','cone','balloon','normal','bucket','skate']},
-        {title:'🔥 终极凑十狂潮！',isHorde:true,interval:1.9,list:['cone','shield','skate','balloon','bucket','cone','football']}
+      {id:0,name:'第1关：5的分成（轻松起步）',theme:'day',lanes:3,cols:6,speedMul:.65,hpMul:.85,totals:[5],waves:[
+        {title:'第 1 波：热身小队',isHorde:false,interval:5.2,list:['normal','normal','normal','cone']},
+        {title:'⚠️ 第 2 波：稳步来袭！',isHorde:true,interval:4.0,list:['normal','cone','normal','normal','cone']},
+        {title:'🔥 5的分成小狂潮！',isHorde:true,interval:3.4,list:['normal','cone','normal','bucket','cone']}
       ]},
-      {id:1,name:'第2关：九十双响（9~10分解）',theme:'day',lanes:3,cols:6,totals:[10,10,9],waves:[
-        {title:'第 1 波：侦察突袭',isHorde:false,interval:3.3,list:['normal','cone','pole','normal','balloon']},
-        {title:'⚠️ 第 2 波狂潮来袭！',isHorde:true,interval:2.1,list:['cone','skate','shield','normal','pole','bucket']},
-        {title:'⚠️ 第 3 波加速冲锋！',isHorde:true,interval:1.85,list:['balloon','football','cone','skate','shield','bucket']},
-        {title:'🔥 关底精英总攻！',isHorde:true,interval:1.65,list:['pole','football','shield','balloon','bucket','skate','gargantuar']}
+      {id:1,name:'第2关：8的分成（稳步进阶）',theme:'day',lanes:3,cols:6,speedMul:.75,hpMul:.92,totals:[8,8,5],waves:[
+        {title:'第 1 波：8的分成侦察',isHorde:false,interval:4.6,list:['normal','cone','normal','normal','cone']},
+        {title:'⚠️ 第 2 波：路障与铁桶！',isHorde:true,interval:3.3,list:['cone','normal','bucket','normal','skate']},
+        {title:'🔥 第 3 波：气球滑轮突袭！',isHorde:true,interval:2.8,list:['cone','balloon','normal','bucket','cone','skate']}
       ]},
-      {id:2,name:'第3关：狂潮突袭（8~10分解）',theme:'sunset',lanes:4,cols:7,totals:[10,9,8],waves:[
-        {title:'第 1 波：黄昏奇袭',isHorde:false,interval:3,list:['cone','skate','pole','normal','balloon','bucket']},
-        {title:'⚠️ 第 2 波铁门方阵！',isHorde:true,interval:1.9,list:['shield','cone','shield','balloon','skate','pole','bucket','normal']},
-        {title:'⚠️ 第 3 波极速冲锋！',isHorde:true,interval:1.65,list:['football','skate','balloon','pole','football','shield','bucket','cone']},
-        {title:'🔥 巨人领衔最终波！',isHorde:true,interval:1.5,list:['shield','football','gargantuar','balloon','pole','skate','bucket','football']}
+      {id:2,name:'第3关：10的分成（花园狂潮）',theme:'sunset',lanes:4,cols:7,speedMul:.88,hpMul:1.0,totals:[10,10,8],waves:[
+        {title:'第 1 波：黄昏奇袭',isHorde:false,interval:3.8,list:['normal','cone','pole','balloon','bucket']},
+        {title:'⚠️ 第 2 波：铁门方阵！',isHorde:true,interval:2.5,list:['cone','shield','balloon','skate','pole','bucket']},
+        {title:'🔥 第 3 波：冲锋总攻！',isHorde:true,interval:2.1,list:['shield','cone','skate','balloon','bucket','football']}
       ]},
-      {id:3,name:'第4关：百变魔阵（6~10混合）',theme:'sunset',lanes:4,cols:7,totals:[10,9,8,7,6],waves:[
-        {title:'第 1 波：多路渗透',isHorde:false,interval:2.8,list:['cone','pole','balloon','skate','bucket','normal']},
-        {title:'⚠️ 第 2 波空中突击！',isHorde:true,interval:1.85,list:['balloon','balloon','shield','pole','cone','skate','bucket']},
-        {title:'⚠️ 第 3 波重装碾压！',isHorde:true,interval:1.7,list:['shield','bucket','football','gargantuar','cone','pole','balloon']},
-        {title:'⚠️ 第 4 波全员加速！',isHorde:true,interval:1.45,list:['skate','football','pole','balloon','skate','shield','bucket','football']},
-        {title:'🔥 双巨人终极冲击！',isHorde:true,interval:1.4,list:['gargantuar','shield','football','balloon','pole','gargantuar','skate','bucket']}
+      {id:3,name:'第4关：6~9混合魔阵',theme:'sunset',lanes:4,cols:7,speedMul:.98,hpMul:1.08,totals:[6,7,8,9],waves:[
+        {title:'第 1 波：多路渗透',isHorde:false,interval:3.0,list:['cone','pole','balloon','skate','bucket','normal']},
+        {title:'⚠️ 第 2 波空中突击！',isHorde:true,interval:2.0,list:['balloon','balloon','shield','pole','cone','skate','bucket']},
+        {title:'⚠️ 第 3 波重装碾压！',isHorde:true,interval:1.8,list:['shield','bucket','football','gargantuar','cone','pole','balloon']},
+        {title:'🔥 双巨人终极冲击！',isHorde:true,interval:1.5,list:['gargantuar','shield','football','balloon','pole','gargantuar','skate','bucket']}
       ]},
-      {id:4,name:'第5关：暗夜风暴（5~10全能）',theme:'night',lanes:4,cols:7,totals:[10,9,8,7,6,5],waves:[
+      {id:4,name:'第5关：暗夜风暴（5~10全能）',theme:'night',lanes:4,cols:7,speedMul:1.08,hpMul:1.18,totals:[5,6,7,8,9,10],waves:[
         {title:'第 1 波：夜幕降临',isHorde:false,interval:2.6,list:['cone','skate','pole','balloon','shield','bucket','normal']},
         {title:'⚠️ 第 2 波暗夜狂奔！',isHorde:true,interval:1.7,list:['skate','pole','football','balloon','cone','skate','shield','bucket']},
         {title:'⚠️ 第 3 波钢铁洪流！',isHorde:true,interval:1.55,list:['shield','bucket','gargantuar','shield','football','bucket','pole','balloon']},
         {title:'⚠️ 第 4 波暴风骤雨！',isHorde:true,interval:1.35,list:['football','balloon','skate','pole','gargantuar','shield','football','skate','balloon']},
         {title:'🔥 僵王先锋队总攻！',isHorde:true,interval:1.25,list:['gargantuar','football','shield','pole','balloon','gargantuar','football','bucket','skate','boss']}
       ]},
-      {id:5,name:'第6关：僵王终极战（50只大决战）',theme:'night',lanes:5,cols:7,totals:[10,10,9,8,7,6,5],waves:[
+      {id:5,name:'第6关：僵王终极战（50只大决战）',theme:'night',lanes:5,cols:7,speedMul:1.18,hpMul:1.3,totals:[10,9,8,7,6,5],waves:[
         {title:'第 1 波：五路齐发',isHorde:false,interval:2.4,list:['cone','skate','balloon','pole','shield','bucket','football','normal']},
         {title:'⚠️ 第 2 波立体围攻！',isHorde:true,interval:1.55,list:['balloon','pole','shield','football','skate','bucket','balloon','pole','cone']},
         {title:'⚠️ 第 3 波巨人军团！',isHorde:true,interval:1.45,list:['gargantuar','shield','bucket','football','gargantuar','balloon','skate','pole','shield']},
@@ -216,6 +247,7 @@
     const state={
       levelIdx:0,status:'start',hearts:3,hits:0,combo:0,maxCombo:0,defeatedCount:0,totalZombiesInLevel:18,
       waveIdx:0,waveSpawnCursor:0,spawnTimer:1,waveBreakTimer:0,speedMult:1,autoDeploy:true,showDots:false,
+      bowFireCooldown:0,bowLockTimer:0,missStreak:0,
       screenShake:0,heroes:[],zombies:[],mowers:[],projectiles:[],arrows:[],particles:[],floatTexts:[],bubbleExits:[],
       seedHand:[],selectedSeedUid:null,nextId:1,time:0
     };
@@ -223,10 +255,12 @@
     const lvlBtns=[0,1,2,3,4,5].map(i=>$('lvlBtn'+i));
     const seedBank=$('seedBank'),comboBadge=$('comboBadge'),comboText=$('comboText'),waveLabel=$('waveLabel');
     const progressBar=$('progressBar'),progressText=$('progressText'),heartsDisplay=$('heartsDisplay');
-    const speedBtn=$('speedBtn'),autoDeployBtn=$('autoDeployBtn'),dotsAssistBtn=$('dotsAssistBtn'),soundToggleBtn=$('soundToggleBtn');
+    const speedBtn=$('speedBtn'),autoDeployBtn=$('autoDeployBtn'),dotsAssistBtn=$('dotsAssistBtn'),settingsBtn=$('settingsBtn'),soundToggleBtn=$('soundToggleBtn');
     const pauseBtn=$('pauseBtn'),restartTopBtn=$('restartTopBtn'),toastBanner=$('toastBanner');
-    const waveAlertBanner=$('waveAlertBanner'),waveAlertTitle=$('waveAlertTitle'),waveAlertSub=$('waveAlertSub'),bowRack=$('bowRack');
-    const startOverlay=$('startOverlay'),startGameBtn=$('startGameBtn'),pauseOverlay=$('pauseOverlay'),resumeBtn=$('resumeBtn');
+    const waveAlertBanner=$('waveAlertBanner'),waveAlertTitle=$('waveAlertTitle'),waveAlertSub=$('waveAlertSub'),bowRack=$('bowRack'),bowLockBanner=$('bowLockBanner');
+    const startOverlay=$('startOverlay'),startGameBtn=$('startGameBtn'),pauseOverlay=$('pauseOverlay'),resumeBtn=$('resumeBtn'),pauseSettingsBtn=$('pauseSettingsBtn');
+    const settingsOverlay=$('settingsOverlay'),closeSettingsBtn=$('closeSettingsBtn'),speedOptBtns=[...document.querySelectorAll('button[data-speed-opt]')];
+    const settingAutoBtn=$('settingAutoBtn'),settingAutoState=$('settingAutoState'),settingDotsBtn=$('settingDotsBtn'),settingDotsState=$('settingDotsState'),settingSoundBtn=$('settingSoundBtn'),settingSoundState=$('settingSoundState');
     const pauseRestartBtn=$('pauseRestartBtn'),endOverlay=$('endOverlay'),endEmoji=$('endEmoji'),endTitle=$('endTitle');
     const endSubtitle=$('endSubtitle'),statHits=$('statHits'),statMaxCombo=$('statMaxCombo'),endReplayBtn=$('endReplayBtn'),endNextBtn=$('endNextBtn');
     let layout={w:960,h:500,gridX:110,gridY:96,cellW:100,cellH:92,lanes:3,cols:6,dpr:1};
@@ -429,8 +463,28 @@
     function getBowOrigin(num){
       const btn=bowBtnEls[num];if(!btn)return{x:layout.w*num/10,y:layout.h-10};const sr=stageWrap.getBoundingClientRect(),br=btn.getBoundingClientRect();return{x:br.left+br.width/2-sr.left,y:layout.h-6};
     }
+    function updateBowLockUI(){
+      const locked=state.bowLockTimer>0;
+      if(locked){
+        bowLockBanner.classList.remove('hidden');
+        bowLockBanner.textContent=`⏳ 别乱按哦！瞄准冷却 ${state.bowLockTimer.toFixed(1)} 秒`;
+      }else{
+        bowLockBanner.classList.add('hidden');
+      }
+      for(let n=1;n<=9;n++){
+        const btn=bowBtnEls[n];
+        if(btn)btn.classList.toggle('locked',locked);
+      }
+    }
     function fireBowArrow(num){
       if(state.status!=='playing')return;ensureAudio();
+      if(state.bowLockTimer>0){
+        SFX.boingMiss();
+        showToast(`⏳ 别乱按哦！等 ${state.bowLockTimer.toFixed(1)} 秒再射箭`,900);
+        return;
+      }
+      if(state.bowFireCooldown>0)return;
+      state.bowFireCooldown=.35;
       const btn=bowBtnEls[num];if(btn){btn.classList.add('firing');const old=bowFiringTimers.get(num);if(old)clearTimeout(old);const timer=setTimeout(()=>{btn.classList.remove('firing');bowFiringTimers.delete(num)},135);bowFiringTimers.set(num,timer)}
       let first=null,exact=null;
       for(const z of state.zombies){if(!z.target||z.hp<=0||z.x>=layout.w+35)continue;if(!first||z.x<first.x)first=z;if(z.target.answer===num&&(!exact||z.x<exact.x))exact=z}
@@ -443,7 +497,8 @@
       const z=state.zombies.find(v=>v.id===a.targetZombieId),valid=!!(a.isMatch&&z&&z.hp>0&&z.target&&z.target.total===a.total&&z.target.given===a.given&&z.target.answer===a.num);
       const ix=z?z.x:a.tx,iy=z?laneY(z.lane)-(z.flying?76:52)*ZOMBIE_CFG[z.type].scale:a.ty;
       if(valid){
-        state.hits++;state.combo++;state.maxCombo=Math.max(state.maxCombo,state.combo);state.screenShake=7;SFX.arrowHit(state.combo);spawnBurst(ix,iy,a.color,18);spawnBurst(ix,iy,'#fef08a',10);
+        state.hits++;state.combo++;state.maxCombo=Math.max(state.maxCombo,state.combo);state.missStreak=0;state.bowLockTimer=0;updateBowLockUI();
+        state.screenShake=7;SFX.arrowHit(state.combo);spawnBurst(ix,iy,a.color,18);spawnBurst(ix,iy,'#fef08a',10);
         let bonus='';if(z.hasShield){z.hasShield=false;bonus='💥 铁门击碎！'}else if(z.flying){z.flying=false;bonus='🎈 气球戳破！'}else if(z.hasPole){z.hasPole=false;bonus='⚡ 撑杆打断！'}
         const dmg=z.type==='boss'?125:z.type==='gargantuar'?115:85;z.hp-=dmg;z.hitFlash=.24;z.x=Math.min(layout.w-15,z.x+24);
         const eq=`${a.total} = ${a.given} + ${a.num}!`,rewardId=rewardForHit(a.total,state.hits),rewardCfg=HERO_CARDS[rewardId];
@@ -451,7 +506,10 @@
         if(z.hp>0)z.target=makeNumberTarget();else z.target=null;
         grantReward(rewardId,z.lane);updateHUD();
       }else{
-        state.combo=0;SFX.boingMiss();spawnBurst(ix,iy,'#e2e8f0',7);
+        state.combo=0;state.missStreak++;
+        state.bowLockTimer=state.missStreak===1?1.0:Math.min(3.2,1.2+state.missStreak*0.5);
+        updateBowLockUI();
+        SFX.boingMiss();spawnBurst(ix,iy,'#e2e8f0',7);
         const right=a.answer;pushFloatText({x:ix,y:iy-10,vy:-30,text:'差一点！',subtext:`${a.total} = ${a.given} + ${right}`,color:'#bae6fd',life:1.4,maxLife:1.4,scale:.95});
         speakZh(`${a.total}分成${a.given}和${right}`);updateHUD();
       }
@@ -462,7 +520,7 @@
     }
     function autoPlaceHero(cardId,preferredLane){
       const lvl=LEVELS[state.levelIdx],laneOrder=[preferredLane];for(let r=0;r<lvl.lanes;r++)if(r!==preferredLane)laneOrder.push(r);
-      const cols=cardId==='nut'?[3,4,2,5,1,0]:[0,1,2,3,4,5,6];
+      const cols=cardId==='nut'?(lvl.cols>=7?[5,4,3,6,2,1,0]:[4,3,5,2,1,0]):[0,1,2,3,4,5,6];
       for(const r of laneOrder)for(const c of cols){if(c>=lvl.cols)continue;let occupied=false;for(const h of state.heroes)if(h.lane===r&&h.col===c){occupied=true;break}if(!occupied){placeHeroAt(cardId,r,c);return true}}
       const upgrade=state.heroes.find(h=>h.lane===preferredLane&&h.type==='pea'&&cardId!=='pea');
       if(upgrade){upgrade.type=cardId;upgrade.hp=HERO_CARDS[cardId].hp;upgrade.maxHp=HERO_CARDS[cardId].hp;upgrade.recoil=1;spawnBurst(colX(upgrade.col),laneY(upgrade.lane),'#fef08a',16);return true}
@@ -498,17 +556,20 @@
     function initLevel(idx,autoStart=true){
       clearUiTimers(true);state.levelIdx=clamp(idx,0,LEVELS.length-1);const lvl=LEVELS[state.levelIdx];
       state.status=autoStart?'playing':'start';state.hearts=3;state.hits=0;state.combo=0;state.maxCombo=0;state.defeatedCount=0;state.totalZombiesInLevel=levelTotal(lvl);
-      state.waveIdx=0;state.waveSpawnCursor=0;state.spawnTimer=.8;state.waveBreakTimer=0;state.screenShake=0;state.time=0;state.nextId=1;clearGameArrays();
+      state.waveIdx=0;state.waveSpawnCursor=0;state.spawnTimer=idx<=1?1.4:.8;state.waveBreakTimer=0;state.bowFireCooldown=0;state.bowLockTimer=0;state.missStreak=0;state.screenShake=0;state.time=0;state.nextId=1;clearGameArrays();
       computeLayout(false);for(let r=0;r<lvl.lanes;r++)state.mowers.push({lane:r,x:layout.gridX-30,active:false,spent:false});
       placeHeroAt('pea',Math.floor(lvl.lanes/2),0);
-      pauseOverlay.classList.add('hidden');endOverlay.classList.add('hidden');waveAlertBanner.classList.add('hidden');
+      if(idx<=2)placeHeroAt('nut',Math.floor(lvl.lanes/2),lvl.cols>=7?4:3);
+      if(idx===0){placeHeroAt('nut',0,3);placeHeroAt('nut',lvl.lanes-1,3)}
+      updateBowLockUI();
+      pauseOverlay.classList.add('hidden');settingsOverlay.classList.add('hidden');endOverlay.classList.add('hidden');waveAlertBanner.classList.add('hidden');
       if(autoStart){startOverlay.classList.add('hidden');showWaveBanner(lvl.name,`${lvl.waves.length}大波次 · 共${state.totalZombiesInLevel}只僵尸来袭！`);spawnNextWaveZombie()}
       else startOverlay.classList.remove('hidden');
       pauseBtn.textContent='⏸️';updateHUD();renderSeedBank();
     }
     function spawnZombieByType(typeId,forcedLane=null){
       const lvl=LEVELS[state.levelIdx],cfg=ZOMBIE_CFG[typeId],lane=forcedLane!==null?forcedLane:(typeId==='boss'?Math.floor(lvl.lanes/2):Math.floor(Math.random()*lvl.lanes));
-      const maxHp=Math.round(cfg.hp*(1+state.levelIdx*.08));
+      const maxHp=Math.round(cfg.hp*(lvl.hpMul||1));
       state.zombies.push({id:state.nextId++,type:typeId,lane,x:layout.w+18+Math.random()*24,hp:maxHp,maxHp,slowTimer:0,hitFlash:0,eatTimer:0,walkPhase:Math.random()*TAU,
         hasShield:cfg.armor==='shield',flying:cfg.armor==='balloon',hasPole:cfg.armor==='pole',vaultAnim:0,bossSummonTimer:typeId==='boss'?7.5:0,summonFlash:0,target:makeNumberTarget()});
     }
@@ -524,7 +585,16 @@
     function update(rawDt){
       // 暂停/开始/结算状态完全冻结模拟时间、粒子与波次计时。
       if(state.status!=='playing')return;
-      const dt=Math.min(.05,rawDt)*state.speedMult;state.time+=dt;if(state.screenShake>0)state.screenShake=Math.max(0,state.screenShake-rawDt*28);
+      if(state.bowFireCooldown>0)state.bowFireCooldown=Math.max(0,state.bowFireCooldown-rawDt);
+      if(state.bowLockTimer>0){state.bowLockTimer=Math.max(0,state.bowLockTimer-rawDt);updateBowLockUI()}
+      const steps=Math.max(1,Math.round(state.speedMult)),stepDt=Math.min(.05,rawDt);
+      for(let step=0;step<steps;step++){
+        if(state.status!=='playing')break;
+        stepSimulation(stepDt,step===0?rawDt:0);
+      }
+    }
+    function stepSimulation(dt,rawDtForShake){
+      state.time+=dt;if(rawDtForShake>0&&state.screenShake>0)state.screenShake=Math.max(0,state.screenShake-rawDtForShake*28);
       const lvl=LEVELS[state.levelIdx];
       // 波次调度
       if(state.waveIdx<lvl.waves.length){
@@ -564,7 +634,7 @@
         if(blocker){
           if(z.hasPole){z.hasPole=false;z.vaultAnim=1;z.x=colX(blocker.col)-layout.cellW*.65;SFX.vault();pushFloatText({x:z.x+20,y:laneY(z.lane)-45,vy:-30,text:'🤸 撑杆跃过！',subtext:'',color:'#fde047',life:1,maxLife:1,scale:.9})}
           else{z.eatTimer+=dt;const heavy=z.type==='gargantuar'||z.type==='boss',biteRate=heavy?.65:.8,biteDmg=heavy?45:22;if(z.eatTimer>=biteRate){z.eatTimer=0;blocker.hp-=biteDmg;blocker.recoil=.6;if(blocker.hp<=0){spawnBurst(colX(blocker.col),laneY(blocker.lane),'#fde68a',10);const hi=state.heroes.indexOf(blocker);if(hi>=0)state.heroes.splice(hi,1)}}}
-        }else{const slow=z.slowTimer>0?.45:1,speedBoost=1+state.levelIdx*.05;z.x-=cfg.speed*slow*speedBoost*dt}
+        }else{const slow=z.slowTimer>0?.45:1,speedBoost=lvl.speedMul||1;z.x-=cfg.speed*slow*speedBoost*dt}
         if(z.x<layout.gridX-10){const mower=state.mowers.find(m=>m.lane===z.lane&&!m.spent);if(mower&&!mower.active){mower.active=true;SFX.mower();showToast('🚜 小割草机出动！清扫整排僵尸！',2000)}else if(!mower||mower.spent){state.zombies.splice(i,1);state.hearts=Math.max(0,state.hearts-1);state.defeatedCount++;SFX.boingMiss();updateHUD();if(state.hearts<=0){triggerEnd(false);return}}}
       }
       // 粒子、飘字与击败气泡采用倒序原地删除，避免每帧创建过滤数组。
@@ -774,12 +844,56 @@
       if(state.status!=='playing'||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
       if(e.key>='1'&&e.key<='9'){e.preventDefault();fireBowArrow(Number(e.key))}else if(e.key==='Escape'){pauseGame()}
     });
+    let resumeAfterSettings=false;
+    function syncSettingsUI(){
+      speedBtn.textContent=`🚀${state.speedMult.toFixed(1)}x`;
+      speedBtn.className=state.speedMult>1?'btn-pop px-2 py-1 rounded-lg bg-orange-500 hover:bg-orange-400 border border-yellow-200 text-[11px] font-black whitespace-nowrap':'btn-pop px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 border border-rose-300 text-[11px] font-black whitespace-nowrap';
+      speedOptBtns.forEach(b=>b.classList.toggle('active',Number(b.dataset.speedOpt)===state.speedMult));
+      settingAutoState.textContent=state.autoDeploy?'开启':'关闭';
+      settingAutoState.className=state.autoDeploy?'text-emerald-600':'text-slate-500';
+      settingDotsState.textContent=state.showDots?'开启':'关闭';
+      settingDotsState.className=state.showDots?'text-emerald-600':'text-slate-500';
+      settingSoundState.textContent=soundEnabled?'开启':'关闭';
+      settingSoundState.className=soundEnabled?'text-emerald-600':'text-slate-500';
+    }
+    function setGameSpeed(mult,quiet=false){
+      state.speedMult=mult;
+      syncSettingsUI();
+      if(!quiet)showToast(`🚀 已切换为 ${mult}倍速度！`);
+    }
+    function openSettings(){
+      resumeAfterSettings=(state.status==='playing');
+      if(state.status==='playing'){state.status='paused';clearUiTimers(true);pauseBtn.textContent='▶️'}
+      pauseOverlay.classList.add('hidden');
+      syncSettingsUI();
+      settingsOverlay.classList.remove('hidden');
+    }
+    function closeSettings(){
+      settingsOverlay.classList.add('hidden');
+      if(resumeAfterSettings){resumeAfterSettings=false;resumeGame()}
+    }
+    function toggleAutoDeploy(){
+      state.autoDeploy=!state.autoDeploy;autoDeployBtn.textContent=state.autoDeploy?'⚡自动:开':'✋手动:开';autoDeployBtn.className=state.autoDeploy?'btn-pop px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 border border-emerald-300 text-[11px] font-black whitespace-nowrap':'btn-pop px-2 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 border border-amber-300 text-[11px] font-black whitespace-nowrap';renderSeedBank();syncSettingsUI();showToast(state.autoDeploy?'已开启自动部署英雄':'已切换手动部署：点击英雄卡，再点草坪');
+    }
+    function toggleDotsAssist(){
+      state.showDots=!state.showDots;dotsAssistBtn.textContent=state.showDots?'💡点数:开':'💡点数:关';dotsAssistBtn.className=state.showDots?'btn-pop px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 border border-sky-300 text-[11px] font-black whitespace-nowrap':'btn-pop px-2 py-1 rounded-lg bg-slate-600 hover:bg-slate-500 border border-slate-400 text-[11px] font-black whitespace-nowrap';syncSettingsUI();
+    }
+    function toggleSound(){
+      soundEnabled=!soundEnabled;soundToggleBtn.textContent=soundEnabled?'🔊':'🔇';if(!soundEnabled){cancelVoice();if(audioCtx&&audioCtx.state==='running')audioCtx.suspend().catch(()=>{})}else ensureAudio();syncSettingsUI();
+    }
     startGameBtn.addEventListener('click',()=>{ensureAudio();SFX.arrowHit(3);initLevel(state.levelIdx,true)});
     lvlBtns.forEach((btn,idx)=>btn.addEventListener('click',()=>{ensureAudio();SFX.plant();initLevel(idx,true)}));
-    speedBtn.addEventListener('click',()=>{state.speedMult=state.speedMult===1?1.5:1;speedBtn.textContent=state.speedMult===1.5?'🚀1.5x':'🚀1.0x';speedBtn.className=state.speedMult===1.5?'btn-pop px-2 py-1 rounded-lg bg-orange-500 hover:bg-orange-400 border border-yellow-200 text-[11px] font-black whitespace-nowrap':'btn-pop px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 border border-rose-300 text-[11px] font-black whitespace-nowrap';showToast(state.speedMult===1.5?'🚀 已开启1.5倍极速模式！':'已恢复1.0倍标准速度')});
-    autoDeployBtn.addEventListener('click',()=>{state.autoDeploy=!state.autoDeploy;autoDeployBtn.textContent=state.autoDeploy?'⚡自动:开':'✋手动:开';autoDeployBtn.className=state.autoDeploy?'btn-pop px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 border border-emerald-300 text-[11px] font-black whitespace-nowrap':'btn-pop px-2 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 border border-amber-300 text-[11px] font-black whitespace-nowrap';renderSeedBank();showToast(state.autoDeploy?'已开启自动部署英雄':'已切换手动部署：点击英雄卡，再点草坪')});
-    dotsAssistBtn.addEventListener('click',()=>{state.showDots=!state.showDots;dotsAssistBtn.textContent=state.showDots?'💡点数:开':'💡点数:关';dotsAssistBtn.className=state.showDots?'btn-pop px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 border border-sky-300 text-[11px] font-black whitespace-nowrap':'btn-pop px-2 py-1 rounded-lg bg-slate-600 hover:bg-slate-500 border border-slate-400 text-[11px] font-black whitespace-nowrap'});
-    soundToggleBtn.addEventListener('click',()=>{soundEnabled=!soundEnabled;soundToggleBtn.textContent=soundEnabled?'🔊':'🔇';if(!soundEnabled){cancelVoice();if(audioCtx&&audioCtx.state==='running')audioCtx.suspend().catch(()=>{})}else ensureAudio()});
+    speedBtn.addEventListener('click',()=>{const next=state.speedMult===1?2:state.speedMult===2?3:1;setGameSpeed(next)});
+    autoDeployBtn.addEventListener('click',toggleAutoDeploy);
+    dotsAssistBtn.addEventListener('click',toggleDotsAssist);
+    soundToggleBtn.addEventListener('click',toggleSound);
+    settingsBtn.addEventListener('click',openSettings);
+    pauseSettingsBtn.addEventListener('click',openSettings);
+    closeSettingsBtn.addEventListener('click',closeSettings);
+    speedOptBtns.forEach(btn=>btn.addEventListener('click',()=>setGameSpeed(Number(btn.dataset.speedOpt))));
+    settingAutoBtn.addEventListener('click',toggleAutoDeploy);
+    settingDotsBtn.addEventListener('click',toggleDotsAssist);
+    settingSoundBtn.addEventListener('click',toggleSound);
     pauseBtn.addEventListener('click',()=>{if(state.status==='playing')pauseGame();else if(state.status==='paused')resumeGame()});resumeBtn.addEventListener('click',resumeGame);
     pauseRestartBtn.addEventListener('click',()=>initLevel(state.levelIdx,true));restartTopBtn.addEventListener('click',()=>initLevel(state.levelIdx,true));
     endReplayBtn.addEventListener('click',()=>initLevel(state.levelIdx,true));endNextBtn.addEventListener('click',()=>initLevel((state.levelIdx+1)%LEVELS.length,true));
