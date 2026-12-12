@@ -565,7 +565,7 @@
       pauseOverlay.classList.add('hidden');settingsOverlay.classList.add('hidden');endOverlay.classList.add('hidden');waveAlertBanner.classList.add('hidden');
       if(autoStart){startOverlay.classList.add('hidden');showWaveBanner(lvl.name,`${lvl.waves.length}大波次 · 共${state.totalZombiesInLevel}只僵尸来袭！`);spawnNextWaveZombie()}
       else startOverlay.classList.remove('hidden');
-      pauseBtn.textContent='⏸️';updateHUD();renderSeedBank();
+      pauseBtn.textContent='⏸️';updateHUD();renderSeedBank();draw();
     }
     function spawnZombieByType(typeId,forcedLane=null){
       const lvl=LEVELS[state.levelIdx],cfg=ZOMBIE_CFG[typeId],lane=forcedLane!==null?forcedLane:(typeId==='boss'?Math.floor(lvl.lanes/2):Math.floor(Math.random()*lvl.lanes));
@@ -605,7 +605,7 @@
       for(let i=state.arrows.length-1;i>=0;i--){
         const a=state.arrows[i],z=state.zombies.find(v=>v.id===a.targetZombieId&&v.hp>0);
         if(z){a.tx=z.x;a.ty=laneY(z.lane)-(z.flying?76:52)*ZOMBIE_CFG[z.type].scale}
-        a.t+=rawDt/a.dur;const u=Math.min(1,a.t),cx=(a.sx+a.tx)*.5,cy=Math.min(a.sy,a.ty)-92,px=a.x,py=a.y;
+        a.t+=dt/a.dur;const u=Math.min(1,a.t),cx=(a.sx+a.tx)*.5,cy=Math.min(a.sy,a.ty)-92,px=a.x,py=a.y;
         a.x=(1-u)*(1-u)*a.sx+2*(1-u)*u*cx+u*u*a.tx;a.y=(1-u)*(1-u)*a.sy+2*(1-u)*u*cy+u*u*a.ty;a.angle=Math.atan2(a.y-py,a.x-px);
         if(Math.random()<.7&&state.particles.length<MAX_PARTICLES)state.particles.push({x:a.x,y:a.y,vx:(Math.random()-.5)*25,vy:(Math.random()-.5)*25,life:.22,maxLife:.22,color:a.color,size:3.5,gravity:0});
         if(a.t>=1){onArrowImpact(a);state.arrows.splice(i,1)}
